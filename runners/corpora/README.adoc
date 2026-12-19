@@ -1,0 +1,18 @@
+= Dependent corpus A/B parity
+
+Executes the shared Ruby-vs-native-lane parity check over the dependent corpora
+(`xmi`, `sts`, `mml`, `niso`, `unitsml`, `expressir`, `glossarist`, `ammitto`).
+Each corpus is parsed and serialized once with `native_kv_lane = :ruby` and
+once with `native_kv_lane = :native`; the runner compares exact output digests
+and exits non-zero on any mismatch.
+
+[source,sh]
+----
+DEPENDENT_ROOT=/path/to/repos \
+LUTAML_RUBY_LIB=/path/to/lutaml/lib \
+LUTAML_RS_LIB=/path/to/lutaml-rs-extension/lib \
+runners/corpora/run_ab.sh
+----
+
+The run on 2026-12-19 against `lutaml` 0.12.21 code and `lutaml-rs` 0.1.1
+returned `PASS` for all eight corpora (byte-identical JSON/XML/YAML outputs).
