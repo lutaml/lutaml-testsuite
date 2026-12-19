@@ -1,0 +1,66 @@
+= LutaML testsuite
+
+Cross-runtime, cross-platform conformance tests for the LutaML ecosystem.
+
+This repository holds the shared, language-neutral corpus and one runner per
+runtime so the same documents are exercised by Ruby, Rust, Python, and
+Node/WASM on Linux, macOS, and Windows.
+
+== Layout
+
+* `corpus/` — pinned shared corpora:
+  ** `corpus/lml_conformance/` — LML conformance goldens and generators
+     (`core`, `preservation`, `parity`, `r2_refusals.json`,
+     `float_vectors.json`, `ruby_portable_interop.json`).
+  ** `corpus/lml/shop/` — the canonical Shop LML document and its
+     JSON/canonical-LML/XML transfers.
+  ** `corpus/portable/` — portable-exact-json-v1 bundles and runtime samples.
+  ** `corpus/graph/binding_sequence.json` — shared live-graph protocol
+     fixture.
+  ** `corpus/xml_kv_parity/cases.json` — Ruby-generated XML/key-value plan
+     parity fixtures.
+* `runners/` — runtime adapters:
+  ** `runners/ruby/run.rb` — Ruby (lutaml gem 0.12.x).
+  ** `runners/rust/` — Rust (`lutaml-rs` crate 0.1.5).
+  ** `runners/python/run.py` — Python (lutaml-rs Python extension).
+  ** `runners/node/` — Node/WASM (lutaml-rs portable wasm, wasm-bindgen 0.2.100).
+* `manifest.json` — source pins and SHA-256 checksums for every corpus file.
+* `tools/validate_manifest.py` — verifies the pinned corpus and checksums.
+
+== Source pins
+
+The corpus is copied from the reference implementations at reviewed commits:
+
+[cols="1,2,1",options="header"]
+|===
+| Source | Path | Revision
+| https://github.com/lutaml/lutaml[lutaml/lutaml] | `spec/fixtures/lml_conformance` | `e1ee0a1ada409d33a29f80578b413b4ed78ee196`
+| https://github.com/lutaml/lutaml-rs[lutaml/lutaml-rs] | `tests/fixtures` | `3218e72ad042773f3e5ceb964e20a83418324d22`
+|===
+
+Changes to a corpus are reviewed here first, then consumed by the runtime
+repositories. Generated goldens are never edited by hand.
+
+== Running
+
+[source,sh]
+----
+python3 tools/validate_manifest.py
+
+# Ruby (gem install lutaml -v 0.12.21)
+ruby runners/ruby/run.rb
+
+# Rust
+cargo run --locked --manifest-path runners/rust/Cargo.toml
+
+# Python (build the extension into PYTHONPATH first)
+python3 runners/python/run.py
+
+# Node/WASM (pinned lutaml-rs checkout + wasm-bindgen 0.2.100)
+LUTAML_RS_PATH=/path/to/lutaml-rs runners/node/build.sh
+node runners/node/run.mjs
+----
+
+Each runner exits non-zero on the first mismatch and prints a JSON report on
+success; the CI workflow runs the matrix across Ubuntu, macOS, and Windows for
+Ruby and Rust, and across the released runtimes for Python and Node/WASM.
