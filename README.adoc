@@ -24,6 +24,8 @@ Node/WASM on Linux, macOS, and Windows.
   ** `runners/rust/` — Rust (`lutaml-rs` crate 0.1.5).
   ** `runners/python/run.py` — Python (lutaml-rs Python extension).
   ** `runners/node/` — Node/WASM (lutaml-rs portable wasm, wasm-bindgen 0.2.100).
+* `runners/corpora/` — dependent-corpus A/B parity harness (`xmi`, `sts`,
+  `mml`, `niso`, `unitsml`, `expressir`, `glossarist`, `ammitto`).
 * `manifest.json` — source pins and SHA-256 checksums for every corpus file.
 * `tools/validate_manifest.py` — verifies the pinned corpus and checksums.
 
