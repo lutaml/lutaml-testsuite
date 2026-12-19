@@ -9,8 +9,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut checks = 0usize;
 
     let shop = fs::read_to_string(root.join("corpus/lml/shop/shop.lml"))?;
-    let expected_json = fs::read_to_string(root.join("corpus/lml/shop/expected.json"))?;
-    let expected_lml = fs::read_to_string(root.join("corpus/lml/shop/expected.lml"))?;
+    let expected_json = fs::read_to_string(root.join("corpus/lml/shop/expected.json"))?
+        .replace("\r\n", "\n");
+    let expected_lml = fs::read_to_string(root.join("corpus/lml/shop/expected.lml"))?
+        .replace("\r\n", "\n");
     let document = parse_lml(&shop)?;
     assert_eq!(to_json(&document)?, expected_json, "shop JSON transfer");
     checks += 1;
