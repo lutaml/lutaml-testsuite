@@ -1,0 +1,131 @@
+name: Conformance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LUTAML_RS_REVISION: 3218e72ad042773f3e5ceb964e20a83418324d22
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/validate_manifest.py
+
+  ruby:
+    name: Ruby ${{ matrix.ruby }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        ruby: ["3.3", "3.4", "4.0"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - name: Install lutaml 0.12.21
+        run: gem install lutaml -v 0.12.21 --no-document
+      - name: Run Ruby conformance runner
+        run: ruby runners/ruby/run.rb
+
+  rust:
+    name: Rust ${{ matrix.toolchain }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        toolchain: ["1.85.0", "stable"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Rust ${{ matrix.toolchain }}
+        shell: bash
+        run: rustup toolchain install "${{ matrix.toolchain }}" --profile minimal
+      - name: Run Rust conformance runner
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
+        run: cargo run --locked --manifest-path runners/rust/Cargo.toml
+
+  python:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: lutaml/lutaml-rs
+          ref: ${{ env.LUTAML_RS_REVISION }}
+          path: .lutaml-rs
+          persist-credentials: false
+      - name: Install Rust 1.85.0
+        shell: bash
+        run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Build Python extension and run runner
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+          LUTAML_RS_PATH: ${{ github.workspace }}/.lutaml-rs
+        run: python3 runners/python/prepare.py
+
+  node-wasm:
+    name: Node/WASM on ubuntu-latest
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.98.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.23.1"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: lutaml/lutaml-rs
+          ref: ${{ env.LUTAML_RS_REVISION }}
+          path: .lutaml-rs
+          persist-credentials: false
+      - name: Install wasm toolchain and wasm-bindgen 0.2.100
+        shell: bash
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --target wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.100 --locked
+      - name: Build portable wasm package and run Node runner
+        shell: bash
+        env:
+          LUTAML_RS_PATH: ${{ github.workspace }}/.lutaml-rs
+        run: |
+          runners/node/build.sh
+          node runners/node/run.mjs

@@ -1,2 +1,3 @@
 # lutaml-testsuite
-Cross-runtime, cross-platform conformance tests for the LutaML ecosystem
+
+See [README.adoc](README.adoc) for the cross-runtime, cross-platform conformance suite.

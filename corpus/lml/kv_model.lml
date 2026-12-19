@@ -1,0 +1,9 @@
+class Person {
+  attribute name, String
+  attribute count, Integer
+}
+
+mapping key_value Person {
+  map "name" name
+  map "count" count
+}

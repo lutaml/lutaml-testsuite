@@ -1,0 +1,179 @@
+{
+  "suite": 1,
+  "name": "lutaml-testsuite",
+  "sources": [
+    {
+      "repository": "https://github.com/lutaml/lutaml",
+      "path": "spec/fixtures/lml_conformance",
+      "revision": "e1ee0a1ada409d33a29f80578b413b4ed78ee196"
+    },
+    {
+      "repository": "https://github.com/lutaml/lutaml-rs",
+      "path": "tests/fixtures",
+      "revision": "3218e72ad042773f3e5ceb964e20a83418324d22"
+    }
+  ],
+  "runtimes": [
+    "ruby",
+    "rust",
+    "python",
+    "node-wasm"
+  ],
+  "files": [
+    {
+      "path": "corpus/graph/binding_sequence.json",
+      "sha256": "sha256:b2fc19a6e1d8e197b04d1a6d4573bab111ad842db39cb5820a19c79fcea0d293",
+      "bytes": 38568
+    },
+    {
+      "path": "corpus/lml/kv_model.expected.json",
+      "sha256": "sha256:acffe7ce494c4a6df7626624b0a3716a6b90f6ccd2702bcca7fde023f121452e",
+      "bytes": 25
+    },
+    {
+      "path": "corpus/lml/kv_model.lml",
+      "sha256": "sha256:f5117629588f7601b5ee12d971e5e04e7481c9281dbf86f4b5f270a66c537961",
+      "bytes": 137
+    },
+    {
+      "path": "corpus/lml/shop/expected.json",
+      "sha256": "sha256:b9aabcfa8516fb0716e3b50a487b267560575e6853787d5da354888432da0d84",
+      "bytes": 853
+    },
+    {
+      "path": "corpus/lml/shop/expected.lml",
+      "sha256": "sha256:d165d6afa281b8e885a10f083ba441264d8662e12cffdd245817311fe806a1f3",
+      "bytes": 696
+    },
+    {
+      "path": "corpus/lml/shop/expected.xml",
+      "sha256": "sha256:e0e7c77b81b4a0e6de4961c9cedac881734c7489fdf173291e68a1916b55ebba",
+      "bytes": 2158
+    },
+    {
+      "path": "corpus/lml/shop/expected_default.xml",
+      "sha256": "sha256:6e307884852d3e128a1d615daec2d1a1f3829af232c277163ac081c3404a8261",
+      "bytes": 1706
+    },
+    {
+      "path": "corpus/lml/shop/expected_other.xml",
+      "sha256": "sha256:ea516228abe101b378c93f01278e7feb48d1a3e0cc4a35fc2ae86407a1e725a4",
+      "bytes": 2384
+    },
+    {
+      "path": "corpus/lml/shop/shop.lml",
+      "sha256": "sha256:dc66d8b8849ff6cc50a7a6f8cbfe17fc30cb3cfcba7ad32bdffde93cd4eb8b05",
+      "bytes": 597
+    },
+    {
+      "path": "corpus/lml_conformance/core/index.json",
+      "sha256": "sha256:fd1de9747a78a71d737a4076ebfb0cf4a561d96dba9156a43afb5a337ebad0d2",
+      "bytes": 3116
+    },
+    {
+      "path": "corpus/lml_conformance/core/manifest.json",
+      "sha256": "sha256:00a01b3ee6e4c0e7604468f2469774092381d32e0c56e62cdef362f6a217348d",
+      "bytes": 829
+    },
+    {
+      "path": "corpus/lml_conformance/core/schema.json",
+      "sha256": "sha256:ce5cc1c61e4a97bc71b2683b71e56c5488dbd3f41fdfa2802c01c4c2cd34fa1e",
+      "bytes": 1205
+    },
+    {
+      "path": "corpus/lml_conformance/core/schema.yaml",
+      "sha256": "sha256:5c6f2cf9ddb907bd2aaff813711a6ed0d35e0ff1563d5b4f893301f803dac8e0",
+      "bytes": 1557
+    },
+    {
+      "path": "corpus/lml_conformance/float_vectors.generator.rb",
+      "sha256": "sha256:85712aeec580704c72ff68668cc12eabdb9dc0df1ac9686df3cfa79cb5a6ea65",
+      "bytes": 2456
+    },
+    {
+      "path": "corpus/lml_conformance/float_vectors.json",
+      "sha256": "sha256:a0ce08ab07c440c55d784ed911dad286a3d3712a7424ed3a411aed1c8deba484",
+      "bytes": 403690
+    },
+    {
+      "path": "corpus/lml_conformance/parity/index.json",
+      "sha256": "sha256:33b4cb9cdb63b33213ea42f58e6170da5ad90fa437ec8be9691490f2fa5a7fc9",
+      "bytes": 8450
+    },
+    {
+      "path": "corpus/lml_conformance/parity/manifest.json",
+      "sha256": "sha256:e1b8b26265e67ee257ddc9e3cb506d0aa1721db600987776ec08b711d4babb9e",
+      "bytes": 777
+    },
+    {
+      "path": "corpus/lml_conformance/parity/schema.json",
+      "sha256": "sha256:f46ae9a2ef386c346f1d9c18798c4e1f619e5e6e79ccfe3df2c1f0dce91461f0",
+      "bytes": 8174
+    },
+    {
+      "path": "corpus/lml_conformance/parity/schema.yaml",
+      "sha256": "sha256:70be65c06af2b0da0deb0067c5c168063d50336a78cd0bde9120a7a819028e9d",
+      "bytes": 11679
+    },
+    {
+      "path": "corpus/lml_conformance/preservation/index.json",
+      "sha256": "sha256:8f697ee872ef634b42c15abdbec9cc112cbdae4a322d91313736b1d6a41199fe",
+      "bytes": 8981
+    },
+    {
+      "path": "corpus/lml_conformance/preservation/manifest.json",
+      "sha256": "sha256:7ca32c876e489953e3e2f7e50f875c173d0c169094ed5743620faa580788822c",
+      "bytes": 851
+    },
+    {
+      "path": "corpus/lml_conformance/preservation/schema.json",
+      "sha256": "sha256:66b86b75d36568c1c353a2d5cf32d0e6562e21e7dfea0004a757d0f774761264",
+      "bytes": 5063
+    },
+    {
+      "path": "corpus/lml_conformance/preservation/schema.yaml",
+      "sha256": "sha256:cf40d46e901e4a8e7bb4b7f7ad4365ffec687bef81832663dc136626b3963c3d",
+      "bytes": 6447
+    },
+    {
+      "path": "corpus/lml_conformance/r2_refusals.generator.rb",
+      "sha256": "sha256:ed3b1ccd64e6a6504c4e7594b12ff91cb6180ffc3ae1c3c5c66827abf6dc31cf",
+      "bytes": 9111
+    },
+    {
+      "path": "corpus/lml_conformance/r2_refusals.json",
+      "sha256": "sha256:4bfe78885330890fe2f8f682271d342eb9486b1c3374fc7a5746565866cefbe7",
+      "bytes": 79917
+    },
+    {
+      "path": "corpus/lml_conformance/ruby_portable_interop.generator.rb",
+      "sha256": "sha256:947b7891eab365d75be10ca193ba126021d2820a0f01af54662bd5a0bfe76736",
+      "bytes": 2075
+    },
+    {
+      "path": "corpus/lml_conformance/ruby_portable_interop.json",
+      "sha256": "sha256:f3c43b47611a9f5dee9c88f1fb6e10e660a94b2baf05b46f7e13db23ee0ef8da",
+      "bytes": 3570
+    },
+    {
+      "path": "corpus/portable/ruby-polymorphic-kennel.bundle.json",
+      "sha256": "sha256:1d52c748f64fedf847afe349c78599f601516579eb4aedff9fbe42e27cc4da7e",
+      "bytes": 3303
+    },
+    {
+      "path": "corpus/portable/runtime_samples.json",
+      "sha256": "sha256:64ab9074323e5615f865941d9b169cd211add743569fd2be5a5960d03c3c7397",
+      "bytes": 503
+    },
+    {
+      "path": "corpus/portable/serialization_hooks_bundle.json",
+      "sha256": "sha256:43ae0211df57575396e43bfb4beff854be32b3d54ae40a3659224ac7b4196e7a",
+      "bytes": 2491
+    },
+    {
+      "path": "corpus/xml_kv_parity/cases.json",
+      "sha256": "sha256:4141fb5a02e45caecfb6b53d21e6494504fa445391f6d91691c7c42772c56341",
+      "bytes": 36237
+    }
+  ]
+}
