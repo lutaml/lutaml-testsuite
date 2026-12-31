@@ -3,6 +3,8 @@ name: Conformance
 on:
   push:
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +16,7 @@ concurrency:
 
 env:
   LUTAML_RS_REVISION: 3218e72ad042773f3e5ceb964e20a83418324d22
+  LUTAML_RS_INVENTORY_REVISION: ef775ef2bede33354163a5c10f99c9dbf1517d46
 
 jobs:
   manifest:
@@ -26,6 +29,24 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 tools/validate_manifest.py
+
+  tests:
+    name: Report tooling tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run report and certification tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run the independent-implementation example
+        run: |
+          python3 examples/independent-implementation/runner.py \
+            --result runner-result.json
+          python3 tools/conformance_report.py certify --results runner-result.json
 
   ruby:
     name: Ruby ${{ matrix.ruby }} on ${{ matrix.os }}
@@ -45,7 +66,17 @@ jobs:
       - name: Install lutaml 0.12.21
         run: gem install lutaml -v 0.12.21 --no-document
       - name: Run Ruby conformance runner
+        env:
+          LUTAML_RUNNER_RESULT: runner-result.json
+          LUTAML_PLATFORM_LABEL: ${{ matrix.os }}
         run: ruby runners/ruby/run.rb
+      - name: Upload runner result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-result-ruby-${{ matrix.os }}-${{ matrix.ruby }}
+          path: runner-result.json
+          if-no-files-found: warn
 
   rust:
     name: Rust ${{ matrix.toolchain }} on ${{ matrix.os }}
@@ -66,7 +97,16 @@ jobs:
         shell: bash
         env:
           RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
+          LUTAML_RUNNER_RESULT: runner-result.json
+          LUTAML_PLATFORM_LABEL: ${{ matrix.os }}
         run: cargo run --locked --manifest-path runners/rust/Cargo.toml
+      - name: Upload runner result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-result-rust-${{ matrix.os }}-${{ matrix.toolchain }}
+          path: runner-result.json
+          if-no-files-found: warn
 
   python:
     name: Python ${{ matrix.python }} on ${{ matrix.os }}
@@ -97,7 +137,16 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: 1.85.0
           LUTAML_RS_PATH: ${{ github.workspace }}/.lutaml-rs
+          LUTAML_RUNNER_RESULT: runner-result.json
+          LUTAML_PLATFORM_LABEL: ${{ matrix.os }}
         run: python3 runners/python/prepare.py
+      - name: Upload runner result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-result-python-${{ matrix.os }}-${{ matrix.python }}
+          path: runner-result.json
+          if-no-files-found: warn
 
   node-wasm:
     name: Node/WASM on ubuntu-latest
@@ -126,6 +175,103 @@ jobs:
         shell: bash
         env:
           LUTAML_RS_PATH: ${{ github.workspace }}/.lutaml-rs
+          LUTAML_RUNNER_RESULT: runner-result.json
+          LUTAML_PLATFORM_LABEL: ubuntu-latest
         run: |
           runners/node/build.sh
           node runners/node/run.mjs
+      - name: Upload runner result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-result-node-wasm-ubuntu-latest
+          path: runner-result.json
+          if-no-files-found: warn
+
+  report:
+    name: Conformance report
+    needs: [manifest, tests, ruby, rust, python, node-wasm]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out the pinned parity inventory
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: lutaml/lutaml-rs
+          ref: ${{ env.LUTAML_RS_INVENTORY_REVISION }}
+          path: .lutaml-rs-inventory
+          persist-credentials: false
+      - name: Collect runner results
+        run: mkdir -p results
+      - name: Download runner results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: runner-result-*
+          path: results
+      - name: Validate the pinned corpus
+        run: python3 tools/validate_manifest.py
+      - name: Build the conformance report
+        run: |
+          set -euo pipefail
+          python3 tools/conformance_report.py build \
+            --results results \
+            --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+            --source-revision "$GITHUB_SHA" \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --out reports/conformance-report.json \
+            --summary-out reports/conformance-report.md \
+            --badge-out reports/conformance-badge.svg \
+            --shields-out reports/conformance-badge.json \
+            --gate
+      - name: Validate the report
+        if: always()
+        run: |
+          if [ -f reports/conformance-report.json ]; then
+            python3 tools/conformance_report.py validate \
+              --report reports/conformance-report.json
+          fi
+      - name: Write the job summary
+        if: always()
+        run: |
+          if [ -f reports/conformance-report.md ]; then
+            cat reports/conformance-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload the conformance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformance-report
+          path: reports/
+          if-no-files-found: warn
+
+  release-asset:
+    name: Attach report to release
+    needs: [report]
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: conformance-report
+          path: reports
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          for file in \
+            reports/conformance-report.json \
+            reports/conformance-report.md \
+            reports/conformance-badge.svg \
+            reports/conformance-badge.json; do
+            gh release upload "$TAG" "$file" --clobber --repo "$GITHUB_REPOSITORY"
+          done
