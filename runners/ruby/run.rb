@@ -11,6 +11,7 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 require "lutaml/model"
+require "lutaml/lml"
 require "lutaml/model/lml"
 
 RUNNER_SCHEMA = "lutaml-runner-result-v1"
