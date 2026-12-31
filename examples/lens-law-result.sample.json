@@ -1,0 +1,49 @@
+{
+  "lens_law_schema": "lutaml-lens-law-result-v1",
+  "schema_version": 1,
+  "runtime": "example",
+  "package": "example-independent-implementation",
+  "package_version": "1.0.0",
+  "results": [
+    {
+      "law": "get_put",
+      "lane": "xml/nokogiri",
+      "format": "xml",
+      "asserted": 12,
+      "opted_out": 2,
+      "failures": []
+    },
+    {
+      "law": "put_get",
+      "lane": "xml/nokogiri",
+      "format": "xml",
+      "asserted": 10,
+      "opted_out": 0,
+      "failures": []
+    },
+    {
+      "law": "put_put",
+      "lane": "xml/nokogiri",
+      "format": "xml",
+      "asserted": 10,
+      "opted_out": 0,
+      "failures": []
+    },
+    {
+      "law": "edit_aware_put",
+      "lane": "xml/nokogiri",
+      "format": "xml",
+      "asserted": 8,
+      "opted_out": 0,
+      "failures": []
+    },
+    {
+      "law": "complement_stability",
+      "lane": "xml/nokogiri",
+      "format": "xml",
+      "asserted": 6,
+      "opted_out": 1,
+      "failures": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+= Independent implementation example
+
+`runner.py` is a worked example of an implementation outside the LutaML
+runtimes. It uses only the Python standard library, reads
+`corpus/lml_conformance/core/index.json` and `schema.json`, executes the five
+LML core cases against a model driven by the pinned schema, and emits a
+`lutaml-runner-result-v1` record.
+
+The example is documentation and a test of the contract. It is not a LutaML
+runtime, it does not claim the optional extension profiles, and the published
+conformance report never includes it.
+
+== Running the example
+
+[source,sh]
+----
+python3 examples/independent-implementation/runner.py --result result.json
+python3 tools/conformance_report.py validate --runner-result result.json
+python3 tools/conformance_report.py certify --results result.json
+----
+
+The runner exits with status 0 when every case passes and with status 1 when a
+case fails. The `--result` option writes the record to a file; without it the
+record is printed on standard output.
+
+The emitted record declares the `ruby-native-v1` and `portable-exact-json-v1`
+profiles, which are the `target_profiles.ruby` entry in
+`corpus/lml_conformance/core/index.json`. The `certify` command evaluates the
+`lutaml-conformant-v1` checklist and exits with status 0, reporting a certified
+`python-stdlib-example` implementation whose five required core case results
+passed.
+
+== Implementation notes
+
+The model reads its attributes, JSON mapping rules, and XML mapping rules from
+the corpus schema instead of hard-coding field names. JSON values are cast to
+the declared builtin types, integer values are normalized to decimal strings in
+the typed data view, and the `portable-exact-json-v1` profile emits integers as
+JSON strings while `ruby-native-v1` emits JSON numbers. XML output uses the
+corpus root element, attribute, and child order, with the two-space indentation
+that the byte-comparison case pins. The invalid JSON case is expected to be
+refused with reason `invalid_document`, which the example reports as the named
+reason for `core-json-invalid`.
