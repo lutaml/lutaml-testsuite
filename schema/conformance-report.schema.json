@@ -1,0 +1,756 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/conformance-report.schema.json",
+  "title": "LutaML conformance report v1",
+  "description": "Machine-readable conformance report emitted by tools/conformance_report.py build. Every count, digest, refusal, feature, parity row, and run record is derived from the pinned corpus files or from runner-result records. Sections whose inputs were not supplied carry status unavailable and an explicit reason; the builder never fills them with estimates.",
+  "type": "object",
+  "required": [
+    "report_schema",
+    "schema_version",
+    "suite",
+    "versions",
+    "platforms",
+    "corpus",
+    "refusals",
+    "features",
+    "parity",
+    "lens_laws",
+    "benchmarks",
+    "runs",
+    "certification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "report_schema": { "const": "lutaml-conformance-report-v1" },
+    "schema_version": { "const": 1 },
+    "suite": { "$ref": "#/$defs/suite" },
+    "versions": { "$ref": "#/$defs/versions" },
+    "platforms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/platform_row" }
+    },
+    "corpus": { "$ref": "#/$defs/corpus" },
+    "refusals": { "$ref": "#/$defs/refusals" },
+    "features": { "$ref": "#/$defs/features" },
+    "parity": { "$ref": "#/$defs/parity" },
+    "lens_laws": { "$ref": "#/$defs/lens_laws" },
+    "benchmarks": { "$ref": "#/$defs/benchmarks" },
+    "runs": { "$ref": "#/$defs/runs" },
+    "certification": { "$ref": "#/$defs/certification" }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nullable_string": { "type": ["string", "null"] },
+    "string_map": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "count_map": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "suite": {
+      "type": "object",
+      "required": [
+        "name",
+        "manifest_suite",
+        "source_revision",
+        "generated_at",
+        "sources",
+        "manifest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "manifest_suite": { "type": "integer", "minimum": 1 },
+        "source_revision": { "$ref": "#/$defs/nullable_string" },
+        "generated_at": { "$ref": "#/$defs/nullable_string" },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["repository", "path", "revision"],
+            "additionalProperties": false,
+            "properties": {
+              "repository": { "type": "string", "minLength": 1 },
+              "path": { "type": "string", "minLength": 1 },
+              "revision": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "manifest": {
+          "type": "object",
+          "required": ["files", "bytes", "digest", "verified"],
+          "additionalProperties": false,
+          "properties": {
+            "files": { "type": "integer", "minimum": 0 },
+            "bytes": { "type": "integer", "minimum": 0 },
+            "digest": { "$ref": "#/$defs/sha256" },
+            "verified": { "const": true }
+          }
+        }
+      }
+    },
+    "versions": {
+      "type": "object",
+      "required": [
+        "suite",
+        "manifest_suite",
+        "corpus_generations",
+        "corpus_source_revisions",
+        "runtimes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "suite": { "type": "string", "minLength": 1 },
+        "manifest_suite": { "type": "integer", "minimum": 1 },
+        "corpus_generations": { "$ref": "#/$defs/string_map" },
+        "corpus_source_revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source", "revision"],
+            "additionalProperties": false,
+            "properties": {
+              "source": { "type": "string", "minLength": 1 },
+              "revision": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "runtime_version",
+              "package",
+              "package_version",
+              "runs"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "runtime": { "type": "string", "minLength": 1 },
+              "runtime_version": { "type": "string", "minLength": 1 },
+              "package": { "type": "string", "minLength": 1 },
+              "package_version": { "type": "string", "minLength": 1 },
+              "runs": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "platform_row": {
+      "type": "object",
+      "required": [
+        "runtime",
+        "runtime_version",
+        "package",
+        "package_version",
+        "os",
+        "arch",
+        "os_version",
+        "label",
+        "status",
+        "checks",
+        "profiles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runtime": { "type": "string", "minLength": 1 },
+        "runtime_version": { "type": "string", "minLength": 1 },
+        "package": { "type": "string", "minLength": 1 },
+        "package_version": { "type": "string", "minLength": 1 },
+        "os": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 },
+        "os_version": { "$ref": "#/$defs/nullable_string" },
+        "label": { "$ref": "#/$defs/nullable_string" },
+        "status": { "enum": ["PASS", "FAIL"] },
+        "checks": { "type": "integer", "minimum": 0 },
+        "profiles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "required": [
+        "cases",
+        "subcorpora",
+        "xml_canon_profile",
+        "float_vectors",
+        "portable",
+        "graph",
+        "xml_kv_parity",
+        "interop"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "type": "object",
+          "required": ["total", "by_subcorpus", "by_format", "by_comparison"],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "by_subcorpus": { "$ref": "#/$defs/count_map" },
+            "by_format": { "$ref": "#/$defs/count_map" },
+            "by_comparison": { "$ref": "#/$defs/count_map" }
+          }
+        },
+        "subcorpora": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/subcorpus" }
+        },
+        "xml_canon_profile": { "type": "string", "minLength": 1 },
+        "float_vectors": {
+          "type": "object",
+          "required": ["count", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "count": { "type": "integer", "minimum": 0 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "portable": {
+          "type": "object",
+          "required": ["runtime_samples", "bundles"],
+          "additionalProperties": false,
+          "properties": {
+            "runtime_samples": {
+              "type": "object",
+              "required": ["subjects", "sha256"],
+              "additionalProperties": false,
+              "properties": {
+                "subjects": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "sha256": { "$ref": "#/$defs/sha256" }
+              }
+            },
+            "bundles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "lml_bundle",
+                  "models",
+                  "roots",
+                  "capabilities",
+                  "sha256"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "lml_bundle": { "type": "integer", "minimum": 1 },
+                  "models": { "type": "integer", "minimum": 0 },
+                  "roots": { "type": "integer", "minimum": 0 },
+                  "capabilities": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 }
+                  },
+                  "sha256": { "$ref": "#/$defs/sha256" }
+                }
+              }
+            }
+          }
+        },
+        "graph": {
+          "type": "object",
+          "required": ["models", "requests", "responses", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "models": { "type": "integer", "minimum": 0 },
+            "requests": { "type": "integer", "minimum": 0 },
+            "responses": { "type": "integer", "minimum": 0 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "xml_kv_parity": {
+          "type": "object",
+          "required": [
+            "xml_cases",
+            "kv_cases",
+            "ruby_commit",
+            "generator",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "xml_cases": { "type": "integer", "minimum": 0 },
+            "kv_cases": { "type": "integer", "minimum": 0 },
+            "ruby_commit": { "type": "string", "minLength": 1 },
+            "generator": { "type": "string", "minLength": 1 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "interop": {
+          "type": "object",
+          "required": ["model_id", "bundle_checksum", "outputs", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "model_id": { "type": "string", "minLength": 1 },
+            "bundle_checksum": { "$ref": "#/$defs/sha256" },
+            "outputs": { "type": "integer", "minimum": 0 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      }
+    },
+    "subcorpus": {
+      "type": "object",
+      "required": [
+        "name",
+        "generation",
+        "source_revision",
+        "generator_version",
+        "manifest_schema_version",
+        "target",
+        "lml_checksum",
+        "capabilities",
+        "dependencies",
+        "index_sha256",
+        "case_count",
+        "formats",
+        "comparisons",
+        "model_count",
+        "features",
+        "profiles",
+        "target_profiles",
+        "refused_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "generation": { "type": "string", "minLength": 1 },
+        "source_revision": { "$ref": "#/$defs/nullable_string" },
+        "generator_version": { "type": "string", "minLength": 1 },
+        "manifest_schema_version": { "type": "integer", "minimum": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "lml_checksum": { "$ref": "#/$defs/sha256" },
+        "capabilities": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "revision"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "revision": { "type": "string", "minLength": 1 },
+              "sha256": { "$ref": "#/$defs/sha256" }
+            }
+          }
+        },
+        "index_sha256": { "$ref": "#/$defs/sha256" },
+        "case_count": { "type": "integer", "minimum": 0 },
+        "formats": { "$ref": "#/$defs/count_map" },
+        "comparisons": { "$ref": "#/$defs/count_map" },
+        "model_count": { "type": "integer", "minimum": 0 },
+        "features": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "profiles": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "object",
+            "required": ["required_case_ids"],
+            "additionalProperties": false,
+            "properties": {
+              "required_case_ids": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "target_profiles": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "refused_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "refusals": {
+      "type": "object",
+      "required": ["validation", "export"],
+      "additionalProperties": false,
+      "properties": {
+        "validation": {
+          "type": "object",
+          "required": [
+            "source",
+            "sha256",
+            "total",
+            "refused",
+            "accepted_controls",
+            "by_kind",
+            "by_reason",
+            "catalogue",
+            "controls"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source": { "type": "string", "minLength": 1 },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "total": { "type": "integer", "minimum": 0 },
+            "refused": { "type": "integer", "minimum": 0 },
+            "accepted_controls": { "type": "integer", "minimum": 0 },
+            "by_kind": { "$ref": "#/$defs/count_map" },
+            "by_reason": { "$ref": "#/$defs/count_map" },
+            "catalogue": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/refusal_entry" }
+            },
+            "controls": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "export": {
+          "type": "object",
+          "required": ["source", "count", "by_reason", "entries"],
+          "additionalProperties": false,
+          "properties": {
+            "source": { "type": "string", "minLength": 1 },
+            "count": { "type": "integer", "minimum": 0 },
+            "by_reason": { "$ref": "#/$defs/count_map" },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["feature_id", "reason", "detail", "model_id"],
+                "additionalProperties": false,
+                "properties": {
+                  "feature_id": { "type": "string", "minLength": 1 },
+                  "reason": { "type": "string", "minLength": 1 },
+                  "detail": { "type": "string" },
+                  "model_id": { "$ref": "#/$defs/nullable_string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "refusal_entry": {
+      "type": "object",
+      "required": ["name", "kind", "reason", "location", "detail"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "location": { "$ref": "#/$defs/nullable_string" },
+        "detail": { "$ref": "#/$defs/nullable_string" }
+      }
+    },
+    "features": {
+      "type": "object",
+      "required": ["parity"],
+      "additionalProperties": false,
+      "properties": {
+        "parity": {
+          "type": "object",
+          "required": ["declared", "cases"],
+          "additionalProperties": false,
+          "properties": {
+            "declared": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "cases": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parity": {
+      "type": "object",
+      "required": ["inventory"],
+      "additionalProperties": false,
+      "properties": {
+        "inventory": { "$ref": "#/$defs/parity_inventory" }
+      }
+    },
+    "parity_inventory": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason",
+        "expected",
+        "source",
+        "schema_version",
+        "baseline",
+        "counts",
+        "features"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["reported", "unavailable"] },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "expected": {
+          "type": "object",
+          "required": ["name", "repository", "path", "revision"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "repository": { "type": "string", "minLength": 1 },
+            "path": { "type": "string", "minLength": 1 },
+            "revision": { "type": "string", "minLength": 1 }
+          }
+        },
+        "source": {
+          "type": ["object", "null"],
+          "required": ["path", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "schema_version": { "type": ["integer", "null"], "minimum": 1 },
+        "baseline": { "type": ["object", "null"] },
+        "counts": {
+          "type": ["object", "null"],
+          "required": ["total", "by_status", "by_area"],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "by_status": { "$ref": "#/$defs/count_map" },
+            "by_area": { "$ref": "#/$defs/count_map" }
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "area", "status", "open_task"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "area": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["passing", "partial", "missing", "ruby-host-only"] },
+              "open_task": { "$ref": "#/$defs/nullable_string" }
+            }
+          }
+        }
+      }
+    },
+    "lens_laws": {
+      "type": "object",
+      "required": ["status", "reason", "source", "laws", "summary", "results"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["reported", "unavailable"] },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "source": {
+          "type": ["object", "null"],
+          "required": ["path", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "laws": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "get_put",
+              "put_get",
+              "put_put",
+              "edit_aware_put",
+              "complement_stability"
+            ]
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "total",
+            "pass",
+            "fail",
+            "empty",
+            "asserted",
+            "opted_out"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "pass": { "type": "integer", "minimum": 0 },
+            "fail": { "type": "integer", "minimum": 0 },
+            "empty": { "type": "integer", "minimum": 0 },
+            "asserted": { "type": "integer", "minimum": 0 },
+            "opted_out": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "lane",
+              "format",
+              "law",
+              "asserted",
+              "opted_out",
+              "failures",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "runtime": { "type": "string", "minLength": 1 },
+              "lane": { "type": "string", "minLength": 1 },
+              "format": { "$ref": "#/$defs/nullable_string" },
+              "law": {
+                "enum": [
+                  "get_put",
+                  "put_get",
+                  "put_put",
+                  "edit_aware_put",
+                  "complement_stability"
+                ]
+              },
+              "asserted": { "type": "integer", "minimum": 0 },
+              "opted_out": { "type": "integer", "minimum": 0 },
+              "failures": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "status": { "enum": ["pass", "fail", "empty"] }
+            }
+          }
+        }
+      }
+    },
+    "benchmarks": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason",
+        "source",
+        "methodology",
+        "harness",
+        "inputs",
+        "results"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["reported", "unavailable"] },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "source": {
+          "type": ["object", "null"],
+          "required": ["path", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "methodology": { "$ref": "#/$defs/nullable_string" },
+        "harness": { "$ref": "#/$defs/nullable_string" },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "benchmark-result.schema.json#/$defs/benchmark_input"
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "benchmark-result.schema.json#/$defs/benchmark_result"
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "object",
+      "required": ["status", "reason", "summary", "records"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["reported", "unavailable"] },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "summary": {
+          "type": "object",
+          "required": ["total", "passed", "failed", "by_runtime", "by_os"],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "by_runtime": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/run_bucket" }
+            },
+            "by_os": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/run_bucket" }
+            }
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": { "$ref": "runner-result.schema.json" }
+        }
+      }
+    },
+    "run_bucket": {
+      "type": "object",
+      "required": ["total", "passed", "failed"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "certification": {
+      "type": "object",
+      "required": ["profile", "status", "summary", "implementations"],
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "const": "lutaml-conformant-v1" },
+        "status": {
+          "enum": ["certified", "not-certified", "incomplete", "unavailable"]
+        },
+        "summary": {
+          "type": "object",
+          "required": ["implementations", "certified", "incomplete", "not_certified"],
+          "additionalProperties": false,
+          "properties": {
+            "implementations": { "type": "integer", "minimum": 0 },
+            "certified": { "type": "integer", "minimum": 0 },
+            "incomplete": { "type": "integer", "minimum": 0 },
+            "not_certified": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "implementations": {
+          "type": "array",
+          "items": {
+            "$ref": "certification.schema.json#/$defs/implementation"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "benchmark_schema": "lutaml-benchmark-result-v1",
+  "schema_version": 1,
+  "methodology": "Illustrative fixture: median wall time over five runs on one pinned input. Values are fixture data, not a published benchmark.",
+  "harness": "tests/fixtures/benchmarks.sample.json",
+  "inputs": [
+    {
+      "id": "shop-lml",
+      "description": "Canonical Shop LML document",
+      "corpus": "corpus/lml/shop/shop.lml",
+      "bytes": 597,
+      "sha256": "sha256:dc66d8b8849ff6cc50a7a6f8cbfe17fc30cb3cfcba7ad32bdffde93cd4eb8b05"
+    },
+    {
+      "id": "kv-model-lml",
+      "description": "KV model LML document",
+      "corpus": "corpus/lml/kv_model.lml",
+      "bytes": 137,
+      "sha256": "sha256:f5117629588f7601b5ee12d971e5e04e7481c9281dbf86f4b5f270a66c537961"
+    }
+  ],
+  "results": [
+    {
+      "id": "shop-lml",
+      "workload": "parse and emit",
+      "runtime": "ruby",
+      "implementation": "example",
+      "package_version": "0.12.21",
+      "metric": "median",
+      "value": 1.25,
+      "unit": "ms",
+      "platform": {
+        "os": "macos",
+        "arch": "arm64"
+      },
+      "correctness": "pass"
+    },
+    {
+      "id": "kv-model-lml",
+      "workload": "parse and emit",
+      "runtime": "ruby",
+      "implementation": "example",
+      "package_version": "0.12.21",
+      "metric": "median",
+      "value": 0.4,
+      "unit": "ms",
+      "platform": {
+        "os": "macos",
+        "arch": "arm64"
+      },
+      "correctness": "pass"
+    }
+  ]
+}
