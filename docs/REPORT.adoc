@@ -1,0 +1,197 @@
+= Conformance report and certification tooling
+
+The tooling in this repository turns the pinned corpus and recorded runner
+results into a versioned, deterministic conformance report. Every count,
+digest, refusal, feature row, and run record is derived from `manifest.json`,
+the corpus files under `corpus/`, or the runner-result records supplied on the
+command line. Sections whose inputs were not supplied are recorded with
+`status: "unavailable"` and an explicit reason, and the tooling never fills
+them with estimates.
+
+== Tooling layout
+
+[cols="1,3",options="header"]
+|===
+| Path | Purpose
+| `schema/conformance-report.schema.json` | JSON Schema (draft 2020-12) for `lutaml-conformance-report-v1`.
+| `schema/runner-result.schema.json` | JSON Schema for the `lutaml-runner-result-v1` record emitted by each runner.
+| `schema/lens-law-result.schema.json` | JSON Schema for the `lutaml-lens-law-result-v1` input supplied with `--lens-laws`.
+| `schema/benchmark-result.schema.json` | JSON Schema for the `lutaml-benchmark-result-v1` input supplied with `--benchmarks`.
+| `schema/certification.schema.json` | JSON Schema for the `lutaml-certification-v1` output emitted by `certify`.
+| `tools/conformance_report.py` | Command-line entry point (`build`, `summary`, `validate`, `certify`, `badge`).
+| `tools/conformance/` | Standard-library Python implementation: schema validation, corpus analysis, input loading, certification, and rendering.
+| `tools/validate_manifest.py` | Existing corpus checksum verifier; `build` performs the same verification before producing a report.
+| `tests/test_conformance_report.py` | Test suite for report generation, schema validation, certification, badges, and the independent-implementation example.
+| `examples/` | Illustrative inputs and a working independent implementation of the LML core profile.
+|===
+
+The tooling requires Python 3.9 or later and uses only the standard library.
+
+== Commands
+
+[source,sh]
+----
+# Verify the pinned corpus.
+python3 tools/validate_manifest.py
+
+# Build the report JSON, Markdown summary, and badges from runner results.
+python3 tools/conformance_report.py build \
+  --results results \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --lens-laws lens-laws.json \
+  --benchmarks benchmarks.json \
+  --out reports/conformance-report.json \
+  --summary-out reports/conformance-report.md \
+  --badge-out reports/conformance-badge.svg \
+  --shields-out reports/conformance-badge.json
+
+# Render the human-readable summary from an existing report.
+python3 tools/conformance_report.py summary --report reports/conformance-report.json
+
+# Validate any report-tooling document against its schema.
+python3 tools/conformance_report.py validate --report reports/conformance-report.json
+python3 tools/conformance_report.py validate --runner-result runner-result.json
+
+# Evaluate certification for runner results or for a built report.
+python3 tools/conformance_report.py certify --results results --out certification.json
+python3 tools/conformance_report.py certify --report reports/conformance-report.json
+
+# Render the badge files from an existing report.
+python3 tools/conformance_report.py badge --report reports/conformance-report.json \
+  --svg-out reports/conformance-badge.svg --shields-out reports/conformance-badge.json
+----
+
+`build --gate` exits with status 1 after writing the report when any run record
+has status `FAIL` or any implementation is `not-certified`. Validation failures,
+malformed inputs, and corpus checksum mismatches exit with status 2. `certify`
+exits with status 0 only when the overall certification status is `certified`.
+
+== Report contents
+
+The report schema version is `lutaml-conformance-report-v1` with
+`schema_version: 1`. The top-level properties are fixed and additional
+properties are rejected.
+
+[cols="1,3",options="header"]
+|===
+| Property | Contents
+| `suite` | Suite name, manifest suite number, optional source revision, optional generation timestamp, source pins from `manifest.json`, and the verified manifest summary (`files`, `bytes`, `digest`, `verified`). The manifest digest is the SHA-256 of the sorted `path`, `sha256`, and `bytes` rows, which makes it independent of JSON formatting.
+| `versions` | Corpus generations for `core`, `parity`, and `preservation`, corpus source revisions, and the runtime/package version rows derived from runner-result records.
+| `platforms` | One matrix row per runner-result record: runtime and package versions, operating system, architecture, CI label, status, check count, and claimed profiles.
+| `corpus` | Case totals by subcorpus, format, and comparison; per-subcorpus manifest, generation, generator, capabilities, dependencies, index digest, model count, feature tags, core profiles, target profiles, and refused count; float-vector count; portable bundles and runtime samples; graph binding sequence counts; XML/key-value parity counts; and portable interop identity. The interop bundle checksum is the SHA-256 of the key-sorted compact JSON of the bundle, which equals the checksum pinned by the Rust, Python, and Node runners.
+| `refusals` | The named validation refusal catalogue and accepted controls from `corpus/lml_conformance/r2_refusals.json`, and the export refusal catalogue from `corpus/lml_conformance/parity/index.json`. Each validation entry preserves its name, kind, reason, location, and detail.
+| `features` | The feature IDs declared by the parity corpus cases and the cases that cover each feature.
+| `parity` | The `lutaml-rs` parity inventory parsed from `docs/parity/inventory.yaml` when `--parity-inventory` is supplied. The reader extracts the inventory schema version, baseline pins, and each feature's `id`, `area`, `status`, and `open_task`; continuation lines of multi-line scalars are ignored. Without the input, the section is `unavailable` and names the expected repository, path, and revision pinned by the parity manifest.
+| `lens_laws` | Executable lens-law results from `--lens-laws`, normalized to one row per runtime, lane, and law. Without the input, the section is `unavailable`, because this repository does not run the lens laws itself.
+| `benchmarks` | Benchmark inputs and results from `--benchmarks`, preserved as reported. Without the input, the section is `unavailable`, because the suite does not produce benchmark metrics.
+| `runs` | Status, pass/fail summary by runtime and operating system, and the full validated runner-result records supplied with `--results`.
+| `certification` | The `lutaml-conformant-v1` certification summary, per-implementation verdicts, and the full checklist with evidence. See `docs/CERTIFICATION.adoc`.
+|===
+
+== Determinism and schema versioning
+
+Given the same corpus and the same input files, `build` produces byte-identical
+report JSON, the same Markdown summary, and the same badge files. Runner-result
+records are sorted by runtime, package, version, platform, status, check count,
+and canonical JSON, so the order in which artifacts are supplied does not
+change the output. Duplicate records with identical content are collapsed.
+
+The report contains no wall-clock timestamp unless `--generated-at` supplies an
+ISO-8601 timestamp, and it records no source revision unless
+`--source-revision` or `GITHUB_SHA` supplies one. The tests assert that two
+builds with identical arguments produce identical bytes.
+
+Each schema family is frozen at version 1. A change that adds, removes, or
+reinterprets a property increments `schema_version` and renames the family
+suffix, for example `lutaml-conformance-report-v2`. Additive evolution is not
+performed silently inside version 1, because every schema sets
+`additionalProperties: false` and downstream consumers rely on the validated
+shape.
+
+== Input contracts
+
+=== Runner results
+
+Each runner in `runners/` prints a `lutaml-runner-result-v1` record on standard
+output and, when `LUTAML_RUNNER_RESULT` is set, writes the same record to that
+path. The record contains the runner schema and version, runtime name and
+version, package name and version, normalized platform, optional suite
+metadata, claimed `profiles`, optional `resource_bounds`, overall `status`,
+the `checks` count, the `results` array, the `cases` array keyed by corpus case
+identifier, and an `errors` array. The record is valid only when `checks` equals
+the length of `results` and case identifiers within one record are unique.
+
+`LUTAML_PLATFORM_LABEL` supplies the CI matrix label recorded in
+`platform.label`. Independent implementations emit the same record; the example
+in `examples/independent-implementation/` demonstrates the contract.
+
+=== Lens-law results
+
+`--lens-laws` accepts a `lutaml-lens-law-result-v1` document. Each result names
+one of the five laws (`get_put`, `put_get`, `put_put`, `edit_aware_put`,
+`complement_stability`), its lane, an optional format, and the reported
+`asserted`, `opted_out`, and `failures` values. The builder derives each row's
+status as `fail` when `failures` is non-empty, `pass` when at least one
+assertion or documented opt-out was reported, and `empty` otherwise. The
+builder copies the counts as reported and never synthesizes them.
+
+=== Benchmark results
+
+`--benchmarks` accepts a `lutaml-benchmark-result-v1` document with `inputs`
+and `results` arrays. Inputs identify a workload, its corpus path, byte length,
+and SHA-256 digest. Results record the metric name, value, unit, runtime,
+implementation, platform, and correctness gate exactly as the harness emitted
+them. The repository does not invent benchmark values; the values and shapes
+are defined by the competitive benchmark harness work.
+
+== CI integration and publication
+
+The `Conformance` workflow runs the manifest check and the report-tooling tests,
+then runs the Ruby, Rust, Python, and Node/WASM matrices. Every matrix cell
+uploads its `runner-result.json` artifact even when the runner failed, so a
+failing run is recorded in the report rather than dropped.
+
+The `report` job downloads all runner-result artifacts, checks out
+`lutaml/lutaml-rs` at the parity inventory revision pinned by the parity
+manifest, validates the corpus, and builds the report, summary, SVG badge, and
+shields.io endpoint JSON under `reports/`. It validates the report, writes the
+Markdown summary to the GitHub step summary, uploads the `conformance-report`
+artifact, and fails when `--gate` detects a regression.
+
+On a published release, the `release-asset` job attaches
+`conformance-report.json`, `conformance-report.md`, `conformance-badge.svg`,
+and `conformance-badge.json` to the release. The artifacts are generated, not
+hand-maintained, so the website `/conformance` dashboard and the conformance
+badge consume the report without transcribing numbers by hand.
+
+Because release assets are addressed by asset name, the latest release provides
+stable download URLs:
+
+[source,text]
+----
+https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-report.json
+https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-report.md
+https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-badge.svg
+https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-badge.json
+----
+
+The shields.io badge endpoint
+`https://img.shields.io/endpoint?url=https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-badge.json`
+consumes `conformance-badge.json` directly. The URLs resolve once this
+repository has a published release that carries the report assets; before the
+first such release the workflow's `conformance-report` artifact is the
+authoritative copy.
+
+== Tests
+
+[source,sh]
+----
+python3 -m unittest discover -s tests -v
+----
+
+The test suite covers corpus verification and tamper detection, corpus
+inventory counts, parity inventory parsing and rejection rules, report
+determinism, input-order independence, explicit `unavailable` sections, schema
+validation and mutation rejection (including cross-file `$ref` resolution),
+certification verdicts and per-item evidence, badge states, summary rendering,
+and the end-to-end independent-implementation example.

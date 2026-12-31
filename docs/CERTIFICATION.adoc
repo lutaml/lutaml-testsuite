@@ -1,0 +1,188 @@
+= LutaML conformance certification
+
+This document defines the `lutaml-conformant-v1` certification for runtime
+implementations of LutaML, the evidence each implementation must supply, the
+process an independent implementation follows, and the conformance badge
+derived from the resulting report.
+
+== Profile
+
+The certification profile identifier is `lutaml-conformant-v1`. An
+implementation is identified by the tuple of runtime name, package name, and
+package version carried by its `lutaml-runner-result-v1` records. Every record
+with the same tuple is evaluated together, so a runtime that publishes one
+record per operating system is certified only when every recorded platform
+satisfies the checklist.
+
+The tooling evaluates the checklist with:
+
+[source,sh]
+----
+python3 tools/conformance_report.py certify --results <files-or-directory> \
+  [--lens-laws lens-laws.json] --out certification.json
+python3 tools/conformance_report.py certify --report reports/conformance-report.json
+----
+
+The command exits with status 0 only when the overall status is `certified`,
+and it emits a `lutaml-certification-v1` document validated against
+`schema/certification.schema.json`. `build --results ...` embeds the same
+per-implementation verdicts and checklist in the report's `certification`
+section.
+
+== Checklist
+
+Every checklist item reports one of four statuses: `pass`, `fail`, `missing`
+when required evidence is absent, and `not-claimed` when an optional profile was
+not declared. Required items decide the certificate. An optional item is
+evaluated only when the implementation claims its profile, and a claimed item
+that fails makes the implementation `not-certified`.
+
+[cols="2,1,5",options="header"]
+|===
+| Item | Required | Requirement and evidence
+
+| `runner-result-contract`
+| yes
+| Every run emits a schema-valid `lutaml-runner-result-v1` record whose `checks` count equals the length of `results` and whose case identifiers are unique.
+
+| `corpus-integrity`
+| yes
+| The report is built from the pinned corpus: every entry in `manifest.json` matches its SHA-256 digest and byte length, and every file under `corpus/` is listed.
+
+| `profile-declarations`
+| yes
+| Every profile claimed in `profiles` is defined by the core corpus or by this checklist. An unknown profile fails the item.
+
+| `core-profile-cases`
+| yes
+| At least one core profile is declared, and every declared core profile executes all of its `required_case_ids` from `corpus/lml_conformance/core/index.json` on every claiming run and passes them.
+
+| `checks-passed`
+| yes
+| Every run reports `status: "PASS"` and no entry in `results` or `cases` has status `FAIL`.
+
+| `parity-profile`
+| no (`lml-parity-v1`)
+| Every case in `corpus/lml_conformance/parity/index.json` (10 cases) is reported with status `PASS`.
+
+| `preservation-profile`
+| no (`lml-preservation-v1`)
+| Every case in `corpus/lml_conformance/preservation/index.json` (17 cases) is reported with status `PASS`.
+
+| `named-refusals`
+| no (`lml-refusals-v1`)
+| Every case in `corpus/lml_conformance/r2_refusals.json` (195 cases) is reported. Each of the 125 refusal entries must have status `PASS` and a `reason` equal to the corpus expectation, and each of the 70 accepted controls must have status `PASS`.
+
+| `portable-interop`
+| no (`lml-interop-v1`)
+| Case `ruby-portable-interop` has status `PASS`. The case asserts that the interop bundle checksum (`sha256:cca9fd7d46fb033b11b761bd930acf1186572d58bab3d3bdc91311c9cb13ea32`) verifies and that all three pinned outputs round-trip.
+
+| `lens-laws`
+| no (`lml-lens-laws-v1`)
+| Lens-law results are supplied for the implementation's runtime, and each of the five laws (`get_put`, `put_get`, `put_put`, `edit_aware_put`, `complement_stability`) has at least one result with no failures and at least one assertion or documented opt-out. Any failing law fails the item; absent results make it `missing`.
+
+| `resource-bounds`
+| no (declared by `resource_bounds`)
+| Every run that declares security bounds carries positive integers for `max_input_bytes`, `max_tree_depth`, `max_collection_length`, `max_recursion_depth`, and `max_nodes`, which correspond to the structured refusal codes `security/LML-S01` through `security/LML-S05`.
+|===
+
+The core profiles are read from `corpus/lml_conformance/core/index.json`.
+The `ruby-native-v1` profile requires the four cases `core-json`,
+`core-xml-tree`, `core-xml-bytes`, and `core-json-invalid`. The
+`portable-exact-json-v1` profile requires the single case
+`core-json-portable-exact`. The corpus records the target profile sets in
+`target_profiles`, which lists both profiles for Ruby and only
+`portable-exact-json-v1` for Rust and TypeScript.
+
+== Verdicts
+
+[cols="1,3",options="header"]
+|===
+| Status | Meaning
+| `certified` | Every required item passed, and every optional profile the implementation claimed passed.
+| `incomplete` | No item failed, but a required item or a claimed optional item has status `missing`.
+| `not-certified` | At least one required item or claimed optional item has status `fail`.
+| `unavailable` | No runner-result records were supplied, so no implementation could be evaluated.
+|===
+
+An implementation that claims no core profile receives status `incomplete`,
+because the core profile cases are the minimum conformance evidence. The
+verdict is recorded per item in the checklist with the evidence that produced
+it, so a reader can see exactly which case, run, or input is missing.
+
+== Process for independent implementations
+
+An independent implementation obtains a conformance result by following five
+steps.
+
+. Check out this repository at a reviewed commit so that the pinned corpus in
+  `corpus/` and `manifest.json` are available.
+. Execute the suite against the implementation and emit one
+  `lutaml-runner-result-v1` record per platform and runtime version. Each record
+  must state the runtime and package versions, the normalized platform, the
+  claimed `profiles`, the `results` list, and the `cases` list keyed by the
+  corpus case identifiers. The runner may also declare `resource_bounds`.
+. Validate the record with
+  `python3 tools/conformance_report.py validate --runner-result <file>`.
+. Collect the records and run
+  `python3 tools/conformance_report.py certify --results <paths>`. When the
+  implementation claims `lml-lens-laws-v1`, also supply a
+  `lutaml-lens-law-result-v1` document with `--lens-laws`. The command exits
+  with status 0 only for `certified`.
+. Optionally build a report with
+  `python3 tools/conformance_report.py build --results <paths> --out report.json`
+  and render its summary with `tools/conformance_report.py summary`.
+
+`examples/independent-implementation/runner.py` is a complete working example.
+It implements the five core cases with the Python standard library, driven by
+`corpus/lml_conformance/core/schema.json`, and emits a record that certifies as
+`python-stdlib-example`:
+
+[source,sh]
+----
+python3 examples/independent-implementation/runner.py --result result.json
+python3 tools/conformance_report.py certify --results result.json
+----
+
+The example is documentation and a test of the contract; it is not a LutaML
+runtime and is never included in the published report.
+
+== Conformance badge
+
+The badge is derived exclusively from the report's certification section, so
+it contains no hand-maintained numbers. The possible states are:
+
+[cols="2,1,3",options="header"]
+|===
+| Message | Color | Condition
+| `unavailable` | grey (`#9f9f9f`) | The report has no runner results.
+| `not certified` | red (`#e05d44`) | At least one implementation is `not-certified`.
+| `incomplete · C/I certified` | yellow (`#dfb317`) | No implementation failed, but at least one is `incomplete`.
+| `certified · N runtime` (pluralized) | green (`#4c1`) | Every implementation is `certified`.
+|===
+
+`build --badge-out` writes a deterministic flat SVG badge, and
+`build --shields-out` writes a shields.io endpoint JSON document with the
+fields `schemaVersion`, `label`, `message`, and `color`. The `badge` command
+renders the same files from an existing report. The release workflow attaches
+both files to every published release, and the report artifact carries the same
+files for review. The endpoint JSON is served at the stable URL
+`https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-badge.json`,
+which the shields.io endpoint `https://img.shields.io/endpoint?url=...` and
+the README badge consume.
+
+An implementation may display the badge only with the message produced by its
+own `certify` output, and it must not hand-edit the message or reuse the
+badge of another implementation.
+
+== Changing the checklist
+
+Adding a corpus-backed profile requires naming case identifiers that exist in
+the pinned corpus; the core profiles are taken from
+`corpus/lml_conformance/core/index.json` and the suite profiles are enumerated
+in `tools/conformance/certify.py`. A change to the certification criteria or to
+the verdict vocabulary requires updating this document, the checklist
+implementation, the tests in `tests/test_conformance_report.py`, the
+`lml_*` profile vocabulary in `schema/runner-result.schema.json`, and the
+certification schema version when the changed shape is incompatible with
+`lutaml-certification-v1`.

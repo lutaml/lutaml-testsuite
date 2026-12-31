@@ -1,0 +1,36 @@
+{
+  "runner_schema": "lutaml-runner-result-v1",
+  "schema_version": 1,
+  "runtime": "example",
+  "runtime_version": "3.12.0",
+  "package": "example-independent-implementation",
+  "package_version": "1.0.0",
+  "platform": {
+    "os": "linux",
+    "arch": "x86_64",
+    "os_version": "ubuntu-24.04",
+    "label": "ubuntu-latest"
+  },
+  "suite": {
+    "manifest_suite": 1,
+    "source_revision": null
+  },
+  "profiles": ["portable-exact-json-v1", "ruby-native-v1"],
+  "status": "PASS",
+  "checks": 5,
+  "results": [
+    { "id": "core-json", "status": "PASS" },
+    { "id": "core-xml-tree", "status": "PASS" },
+    { "id": "core-xml-bytes", "status": "PASS" },
+    { "id": "core-json-invalid", "status": "PASS" },
+    { "id": "core-json-portable-exact", "status": "PASS" }
+  ],
+  "cases": [
+    { "id": "core-json", "status": "PASS" },
+    { "id": "core-xml-tree", "status": "PASS" },
+    { "id": "core-xml-bytes", "status": "PASS" },
+    { "id": "core-json-invalid", "status": "PASS", "reason": "invalid_document" },
+    { "id": "core-json-portable-exact", "status": "PASS" }
+  ],
+  "errors": []
+}

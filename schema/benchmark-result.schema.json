@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/benchmark-result.schema.json",
+  "title": "LutaML benchmark result v1",
+  "description": "Input contract for benchmark inputs and results supplied to tools/conformance_report.py build --benchmarks. The suite does not invent metrics; every value here is copied from the harness output that produced it. Inputs describe the workload, results describe measured values plus the correctness gate for the same workload.",
+  "type": "object",
+  "required": ["benchmark_schema", "schema_version", "inputs", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "benchmark_schema": { "const": "lutaml-benchmark-result-v1" },
+    "schema_version": { "const": 1 },
+    "methodology": { "type": "string" },
+    "harness": { "type": "string" },
+    "inputs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/benchmark_input" }
+    },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/benchmark_result" }
+    }
+  },
+  "$defs": {
+    "benchmark_input": {
+      "type": "object",
+      "required": ["id", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "corpus": { "type": "string" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "benchmark_result": {
+      "type": "object",
+      "required": ["id", "workload", "runtime", "metric", "value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "workload": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "implementation": { "type": "string" },
+        "package_version": { "type": "string" },
+        "metric": { "type": "string", "minLength": 1 },
+        "value": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1 },
+        "platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "os": { "type": "string" },
+            "arch": { "type": "string" },
+            "os_version": { "type": "string" }
+          }
+        },
+        "correctness": { "enum": ["pass", "fail", "unavailable"] },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

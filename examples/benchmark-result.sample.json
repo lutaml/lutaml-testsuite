@@ -1,0 +1,33 @@
+{
+  "benchmark_schema": "lutaml-benchmark-result-v1",
+  "schema_version": 1,
+  "methodology": "This sample illustrates the schema only. The values are placeholders and are not benchmark measurements.",
+  "harness": "examples/benchmark-result.sample.json",
+  "inputs": [
+    {
+      "id": "shop-lml",
+      "description": "Canonical Shop LML document",
+      "corpus": "corpus/lml/shop/shop.lml",
+      "bytes": 597,
+      "sha256": "sha256:dc66d8b8849ff6cc50a7a6f8cbfe17fc30cb3cfcba7ad32bdffde93cd4eb8b05"
+    }
+  ],
+  "results": [
+    {
+      "id": "shop-lml",
+      "workload": "parse and emit",
+      "runtime": "ruby",
+      "implementation": "example",
+      "package_version": "0.12.21",
+      "metric": "median",
+      "value": 0.0,
+      "unit": "ms",
+      "platform": {
+        "os": "linux",
+        "arch": "x86_64"
+      },
+      "correctness": "unavailable",
+      "notes": "Placeholder value for schema illustration only."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+= Conformance report and certification examples
+
+This directory contains illustrative inputs for the report tooling and a
+working independent implementation of the LML core conformance profile.
+
+The sample input files are documentation for the input contracts only. In
+particular, `benchmark-result.sample.json` carries placeholder values and a
+`correctness: "unavailable"` marker; it is not a measurement and it is never
+included in the published conformance report.
+
+[cols="2,3",options="header"]
+|===
+| File | Contract
+| `runner-result.sample.json` | `lutaml-runner-result-v1` record for an implementation that ran and passed the five LML core cases.
+| `lens-law-result.sample.json` | `lutaml-lens-law-result-v1` document with one passing result for each of the five lens laws.
+| `benchmark-result.sample.json` | `lutaml-benchmark-result-v1` document showing one input and one placeholder result.
+| `independent-implementation/runner.py` | Standard-library Python implementation that executes the five core cases and emits a passing runner-result record.
+|===
+
+The following commands validate the samples and build a demonstration report
+from them. Use a temporary directory for the outputs.
+
+[source,sh]
+----
+python3 tools/conformance_report.py validate \
+  --runner-result examples/runner-result.sample.json \
+  --lens-laws examples/lens-law-result.sample.json \
+  --benchmarks examples/benchmark-result.sample.json
+
+python3 tools/conformance_report.py build \
+  --results examples/runner-result.sample.json \
+  --lens-laws examples/lens-law-result.sample.json \
+  --benchmarks examples/benchmark-result.sample.json \
+  --out /tmp/example-conformance-report.json \
+  --summary-out /tmp/example-conformance-report.md
+
+python3 tools/conformance_report.py validate \
+  --report /tmp/example-conformance-report.json
+----
+
+`tests/fixtures/parity_inventory.mini.yaml` is a three-feature fixture of the
+`lutaml-rs` parity inventory format and can be supplied with
+`--parity-inventory` when demonstrating that section.
+
+See `independent-implementation/README.adoc` for the certification walkthrough
+and `docs/CERTIFICATION.adoc` for the checklist.

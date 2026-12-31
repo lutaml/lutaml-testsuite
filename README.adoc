@@ -1,16 +1,20 @@
 = LutaML testsuite
 
+image:https://img.shields.io/endpoint?url=https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-badge.json[LutaML conformance]
+
 Cross-runtime, cross-platform conformance tests for the LutaML ecosystem.
 
 This repository holds the shared, language-neutral corpus and one runner per
 runtime so the same documents are exercised by Ruby, Rust, Python, and
-Node/WASM on Linux, macOS, and Windows.
+Node/WASM on Linux, macOS, and Windows. It also generates the machine-readable
+conformance report and certification verdicts that downstream dashboards and
+the conformance badge consume.
 
 == Layout
 
 * `corpus/` — pinned shared corpora:
   ** `corpus/lml_conformance/` — LML conformance goldens and generators
-     (`core`, `preservation`, `parity`, `r2_refusals.json`,
+     (`core`, `parity`, `preservation`, `r2_refusals.json`,
      `float_vectors.json`, `ruby_portable_interop.json`).
   ** `corpus/lml/shop/` — the canonical Shop LML document and its
      JSON/canonical-LML/XML transfers.
@@ -28,6 +32,18 @@ Node/WASM on Linux, macOS, and Windows.
   `mml`, `niso`, `unitsml`, `expressir`, `glossarist`, `ammitto`).
 * `manifest.json` — source pins and SHA-256 checksums for every corpus file.
 * `tools/validate_manifest.py` — verifies the pinned corpus and checksums.
+* `tools/conformance_report.py` and `tools/conformance/` — report and
+  certification tooling (`build`, `summary`, `validate`, `certify`, `badge`).
+* `schema/` — JSON Schemas for the conformance report, runner-result,
+  lens-law, benchmark, and certification documents.
+* `docs/REPORT.adoc` — report contents, determinism rules, input contracts, and
+  CI publication.
+* `docs/CERTIFICATION.adoc` — the `lutaml-conformant-v1` certification
+  checklist, verdicts, independent-implementation process, and badge rules.
+* `examples/` — illustrative inputs and a working independent implementation of
+  the LML core profile.
+* `tests/` — tests for report generation, schema validation, certification,
+  badges, and the independent-implementation example.
 
 == Source pins
 
@@ -63,6 +79,87 @@ LUTAML_RS_PATH=/path/to/lutaml-rs runners/node/build.sh
 node runners/node/run.mjs
 ----
 
-Each runner exits non-zero on the first mismatch and prints a JSON report on
-success; the CI workflow runs the matrix across Ubuntu, macOS, and Windows for
-Ruby and Rust, and across the released runtimes for Python and Node/WASM.
+Each runner emits a `lutaml-runner-result-v1` JSON record on standard output
+and, when `LUTAML_RUNNER_RESULT` is set, writes the same record to that path.
+`LUTAML_PLATFORM_LABEL` supplies the CI matrix label recorded in the platform
+object. A runner exits non-zero on any mismatch and still emits a record with
+status `FAIL` and the failing check or case detail. The Ruby runner additionally
+executes the five LML core cases and claims the `ruby-native-v1` and
+`portable-exact-json-v1` profiles.
+
+== Conformance report
+
+The report tooling derives a versioned, deterministic
+`lutaml-conformance-report-v1` document from the pinned corpus and recorded
+runner results. Its sections cover suite and corpus versions, the platform
+matrix, corpus inventory, the named refusal and boundary catalogue, parity
+feature coverage, the `lutaml-rs` parity inventory when supplied, executable
+lens-law results when supplied, benchmark inputs and results when supplied, the
+validated runner-result records, and the certification verdicts. Sections
+without supplied inputs are marked `unavailable` with an explicit reason; the
+tooling never estimates or invents values.
+
+[source,sh]
+----
+# Build the report JSON, Markdown summary, and badge files.
+python3 tools/conformance_report.py build \
+  --results results \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --out reports/conformance-report.json \
+  --summary-out reports/conformance-report.md \
+  --badge-out reports/conformance-badge.svg \
+  --shields-out reports/conformance-badge.json
+
+# Render the human-readable summary from an existing report.
+python3 tools/conformance_report.py summary --report reports/conformance-report.json
+
+# Validate a report, runner result, lens-law, benchmark, or certification file.
+python3 tools/conformance_report.py validate --report reports/conformance-report.json
+----
+
+`build --gate` exits with status 1 when any run record failed or any
+implementation is `not-certified`. `docs/REPORT.adoc` documents the report
+contract, the deterministic serialization rules, the schema versioning policy,
+and the published artifact paths.
+
+== Certification and badge
+
+`python3 tools/conformance_report.py certify --results <paths>` evaluates the
+`lutaml-conformant-v1` checklist and emits a `lutaml-certification-v1` document.
+The required items cover the runner-result contract, corpus integrity, profile
+declarations, the core profile cases from
+`corpus/lml_conformance/core/index.json`, and the absence of failed checks. The
+optional claimed profiles cover the parity, preservation, named-refusal, and
+portable-interop corpora, the five lens laws, and the declared resource bounds.
+The command exits with status 0 only for `certified`.
+
+The conformance badge is derived from the report's certification section and is
+published as a deterministic SVG and a shields.io endpoint JSON document. It
+reports `unavailable`, `incomplete · C/I certified`, `not certified`, or
+`certified · N runtime` according to the evaluated implementation verdicts.
+`docs/CERTIFICATION.adoc` specifies the full checklist, the verdicts, the
+process for independent implementations, and the badge rules;
+`examples/independent-implementation/runner.py` is a working example that
+certifies as `python-stdlib-example`.
+
+== CI and release publication
+
+The `Conformance` workflow verifies the manifest, runs the report-tooling tests
+and the independent-implementation example, and runs the runtime matrices. Each
+matrix cell uploads its `runner-result.json` artifact, including failed records.
+The `report` job downloads every runner-result artifact, checks out the parity
+inventory at the revision pinned by the parity manifest, builds and validates
+the report, summary, and badges, writes the summary to the GitHub step summary,
+and fails on regressions. On a published release, the `release-asset` job
+attaches the report JSON, Markdown summary, SVG badge, and shields.io endpoint
+JSON to the release for the website `/conformance` dashboard and the badge. The
+latest release assets are addressable at
+`https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-report.json`
+and the other asset names listed in `docs/REPORT.adoc`.
+
+== Tests
+
+[source,sh]
+----
+python3 -m unittest discover -s tests -v
+----

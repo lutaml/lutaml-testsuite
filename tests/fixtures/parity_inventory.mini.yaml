@@ -1,0 +1,33 @@
+# Test fixture modeled on lutaml-rs docs/parity/inventory.yaml.
+# Multi-line scalar continuation lines (the scope field below) must be ignored
+# by the inventory reader.
+schema_version: 1
+baseline:
+  ruby_repository: "https://github.com/lutaml/lutaml"
+  ruby_commit: "abc123"
+  rust_main_commit: "def456"
+features:
+  - id: "type.boolean"
+    area: "types"
+    ruby_sources: ["lib/lutaml/model/type/boolean.rb"]
+    status: "partial"
+    open_task: "builtin-follow-ups.adoc#scalar"
+    scope: "Native generated representation exists; full Ruby casting and per-format
+      behavior are not yet proven."
+    rust_evidence: ["src/contracts.rs", "tests/values.rs"]
+
+  - id: "format.json"
+    area: "formats"
+    ruby_sources: ["lib/lutaml/json.rb"]
+    status: "passing"
+    open_task: "https://github.com/lutaml/lutaml/issues/1033"
+    scope: "JSON mapping parity is covered by the Vase and Record cases."
+    rust_evidence: ["tests/parity.rs"]
+
+  - id: "xml.document-options"
+    area: "xml"
+    ruby_sources: ["lib/lutaml/xml/document.rb"]
+    status: "missing"
+    open_task: "https://github.com/lutaml/lutaml/issues/1033"
+    scope: "XML declaration options are not supplied."
+    rust_evidence: []

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/lens-law-result.schema.json",
+  "title": "LutaML lens-law result v1",
+  "description": "Input contract for executable lens-law results supplied to tools/conformance_report.py build --lens-laws. The suite does not run the lens laws itself; it records results emitted by a lens-law harness, preserving the exact counts and failures the harness reported. A lane that cannot honor a law reports its documented opt-out through opted_out and its checked fallback through failures.",
+  "type": "object",
+  "required": ["lens_law_schema", "schema_version", "runtime", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "lens_law_schema": { "const": "lutaml-lens-law-result-v1" },
+    "schema_version": { "const": 1 },
+    "runtime": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Runtime that produced these results; can be overridden per result."
+    },
+    "package": { "type": "string", "minLength": 1 },
+    "package_version": { "type": "string", "minLength": 1 },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/law_result" }
+    }
+  },
+  "$defs": {
+    "law_result": {
+      "type": "object",
+      "required": ["law", "lane", "asserted", "opted_out", "failures"],
+      "additionalProperties": false,
+      "properties": {
+        "law": {
+          "enum": [
+            "get_put",
+            "put_get",
+            "put_put",
+            "edit_aware_put",
+            "complement_stability"
+          ]
+        },
+        "lane": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Executed lane, for example xml/nokogiri or json/standard."
+        },
+        "runtime": { "type": "string", "minLength": 1 },
+        "format": { "type": "string", "minLength": 1 },
+        "asserted": { "type": "integer", "minimum": 0 },
+        "opted_out": { "type": "integer", "minimum": 0 },
+        "failures": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Failure messages reported by the harness; empty on pass."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/certification.schema.json",
+  "title": "LutaML conformance certification v1",
+  "description": "Certification output emitted by tools/conformance_report.py certify. Each implementation is one (runtime, package, package_version) identity observed in one or more runner-result records. The checklist records every requirement, whether it was required or claimed, and the evidence behind the verdict.",
+  "type": "object",
+  "required": [
+    "certification_schema",
+    "schema_version",
+    "profile",
+    "status",
+    "implementations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "certification_schema": { "const": "lutaml-certification-v1" },
+    "schema_version": { "const": 1 },
+    "profile": { "const": "lutaml-conformant-v1" },
+    "status": {
+      "enum": ["certified", "not-certified", "incomplete", "unavailable"]
+    },
+    "implementations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/implementation" }
+    }
+  },
+  "$defs": {
+    "implementation": {
+      "type": "object",
+      "required": [
+        "runtime",
+        "package",
+        "package_version",
+        "status",
+        "runs",
+        "checklist"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runtime": { "type": "string", "minLength": 1 },
+        "package": { "type": "string", "minLength": 1 },
+        "package_version": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": ["certified", "not-certified", "incomplete"]
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of runner-result records evaluated for this implementation."
+        },
+        "checklist": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/checklist_item" }
+        }
+      }
+    },
+    "checklist_item": {
+      "type": "object",
+      "required": ["id", "requirement", "required", "status", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "requirement": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "status": {
+          "enum": ["pass", "fail", "missing", "not-claimed"]
+        },
+        "evidence": { "type": "string" }
+      }
+    }
+  }
+}

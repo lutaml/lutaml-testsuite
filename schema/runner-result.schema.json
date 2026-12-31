@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/runner-result.schema.json",
+  "title": "LutaML testsuite runner result v1",
+  "description": "One runtime's execution record for the lutaml-testsuite corpus. A runner writes this document to standard output and, when LUTAML_RUNNER_RESULT is set, to that file. Independent implementations use the same contract so the report builder and certifier can consume them without per-runtime adapters.",
+  "type": "object",
+  "required": [
+    "runner_schema",
+    "schema_version",
+    "runtime",
+    "runtime_version",
+    "package",
+    "package_version",
+    "platform",
+    "status",
+    "checks",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "runner_schema": { "const": "lutaml-runner-result-v1" },
+    "schema_version": { "const": 1 },
+    "runtime": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Language runtime identifier, for example ruby, rust, python, or node-wasm."
+    },
+    "runtime_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Language runtime version reported by the running interpreter or toolchain."
+    },
+    "package": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Implementation package name, for example lutaml or lutaml-rs."
+    },
+    "package_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the implementation package that executed the suite."
+    },
+    "platform": { "$ref": "#/$defs/platform" },
+    "suite": { "$ref": "#/$defs/suite" },
+    "profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Conformance profiles this record claims, for example ruby-native-v1, portable-exact-json-v1, lml-parity-v1, lml-preservation-v1, lml-refusals-v1, lml-interop-v1, lml-lens-laws-v1, or lml-resource-bounds-v1."
+    },
+    "resource_bounds": {
+      "$ref": "#/$defs/resource_bounds",
+      "description": "Security bounds the implementation enforces before materialization. Declaring this object claims the lml-resource-bounds-v1 profile."
+    },
+    "status": { "enum": ["PASS", "FAIL"] },
+    "checks": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of executed checks; equal to results.length."
+    },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/check_result" },
+      "description": "Every executed check, pass or fail, in execution order."
+    },
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/case_result" },
+      "description": "Results keyed by corpus case identifier. Required for every case in a claimed profile."
+    },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Human-readable failure detail for a FAIL record."
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "platform": {
+      "type": "object",
+      "required": ["os", "arch"],
+      "additionalProperties": false,
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized operating system: linux, macos, windows, or other."
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized CPU architecture: x86_64, arm64, or the raw platform value."
+        },
+        "os_version": { "type": ["string", "null"] },
+        "label": {
+          "type": ["string", "null"],
+          "description": "CI matrix label, for example ubuntu-latest."
+        }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest_suite": { "type": "integer", "minimum": 1 },
+        "source_revision": { "type": ["string", "null"] }
+      }
+    },
+    "resource_bounds": {
+      "type": "object",
+      "required": [
+        "max_input_bytes",
+        "max_tree_depth",
+        "max_collection_length",
+        "max_recursion_depth",
+        "max_nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_input_bytes": { "type": "integer", "minimum": 1 },
+        "max_tree_depth": { "type": "integer", "minimum": 1 },
+        "max_collection_length": { "type": "integer", "minimum": 1 },
+        "max_recursion_depth": { "type": "integer", "minimum": 1 },
+        "max_nodes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "check_result": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["PASS", "FAIL"] },
+        "detail": { "type": "string" }
+      }
+    },
+    "case_result": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["PASS", "FAIL"] },
+        "reason": {
+          "type": ["string", "null"],
+          "description": "Named refusal reason for refusal-corpus cases that expect an error."
+        },
+        "detail": { "type": "string" }
+      }
+    }
+  }
+}
