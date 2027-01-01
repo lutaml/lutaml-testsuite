@@ -1,0 +1,16 @@
+{
+  "pin_schema": "lutaml-parity-inventory-pin-v1",
+  "schema_version": 1,
+  "name": "lutaml-rs inventory",
+  "repository": "https://github.com/lutaml/lutaml-rs",
+  "path": "docs/parity/inventory.yaml",
+  "revision": "77beb101550e20078261226d99bfde8070b61fec",
+  "sha256": "sha256:b1033815928b087439a2357dd14b661b76e8e20a140aa6c4e53b6c5f11e32d2e",
+  "feature_count": 115,
+  "baseline": {
+    "ruby_commit": "e8da9859c01dfe0634dd925493380293795aa9e3",
+    "ruby_release": "v0.12.73",
+    "rust_main_commit": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+    "rust_crate_version": "0.1.11"
+  }
+}

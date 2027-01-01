@@ -1,0 +1,370 @@
+= Parity harness: coverage, Ruby/Rust differential, native lanes, and promotion evidence
+
+The parity harness makes every row of the reviewed
+`lutaml/lutaml-rs` parity inventory (`docs/parity/inventory.yaml`)
+accountable: each of the 115 feature IDs is either covered by named
+differential cases or explicitly recorded as an owner-approved boundary with a
+reason. It replays the pinned corpus packages across Ruby and Rust
+observations, runs the native versus pure-Ruby differential for the
+Magnus-accelerated key-value lanes, and emits machine-readable promotion
+evidence whose fields match the `promotion_evidence` object in the inventory.
+
+Nothing is estimated. A case without both runtime observations is recorded as
+`unavailable` or `skipped` with an explicit reason and never counts as passing.
+
+== Pinned inputs
+
+[cols="1,3",options="header"]
+|===
+| Input | Pin
+| Inventory
+| `https://github.com/lutaml/lutaml-rs` `docs/parity/inventory.yaml` at
+`77beb101550e20078261226d99bfde8070b61fec`
+(`sha256:b1033815928b087439a2357dd14b661b76e8e20a140aa6c4e53b6c5f11e32d2e`,
+115 rows). Recorded in `corpus/parity_inventory_pin.json` and validated against
+`corpus/parity_coverage.json`.
+| Inventory baseline
+| Ruby `e8da9859c01dfe0634dd925493380293795aa9e3` (`v0.12.73`); Rust
+`80d2be65160c79274f6f166a4c799389e4e3ba1c` (`lutaml-rs` 0.1.11). These are the
+`baselines.ruby` and `baselines.rust` values required for evidence-ready
+features.
+| Parity-program fixtures
+| `https://github.com/lutaml/lutaml-rs` `tests/fixtures` at
+`80d2be65160c79274f6f166a4c799389e4e3ba1c`. The copied fixtures and their
+source paths are listed in `corpus/parity_program/manifest.json`; the
+testsuite-authored `packages.json` and `supplemental_cases.json` describe the
+ten replayed packages.
+|===
+
+`corpus/parity_program/packages.json` declares the differential corpus
+packages:
+
+* `core`, `parity`, and `preservation` — the existing shared LML conformance
+  packages.
+* `builtin-scalars` — 418 JSON/XML cases for temporal, binary, URI, and
+  identifier builtins (`builtin_scalars_corpus.json`).
+* `builtin-parity` — 38 JSON cases for scalar coercion and restriction facets
+  (`builtin_parity_bundle.json`, `builtin_parity_corpus.json`).
+* `model-choices` — 41 JSON cases derived from `model_choices.json`.
+* `polymorphic-kennel` — 2 JSON cases over the existing
+  `corpus/portable/ruby-polymorphic-kennel.bundle.json`.
+* `collection-sorting` — 1 JSON case (`collection_sorting.json`).
+* `register-resolution` — 4 JSON/XML cases (`register_resolution.json`).
+* `type-substitution` — 1 JSON case (`type_substitution.json`).
+
+Together the packages provide 537 named differential cases. Every case is
+associated with its reviewed feature IDs either by the fixture's own
+`feature_ids` array, by the reviewed `legacy_tags` association for the
+core/preservation packages, or by the package adapter tags for the
+supplemental packages.
+
+== Feature coverage map
+
+`corpus/parity_coverage.json` is a reviewed map with one entry for every
+inventory feature ID. Each entry has one of two dispositions:
+
+[cols="1,1,3",options="header"]
+|===
+| Disposition | Kind | Meaning
+| `differential`
+| —
+| Lists the named differential cases covering the feature. The cases must
+exist in the pinned parity-program catalogue, and the inverted feature-to-case
+tags must match the fixture-declared feature IDs (or the reviewed legacy and
+adapter associations) exactly.
+| `boundary`
+| `ruby-host-only`
+| The inventory classifies the feature as an intrinsic Ruby host mechanism.
+The reason is the reviewed inventory scope; `owner_reference` must match the
+inventory `tracking_issue`.
+| `boundary`
+| `exporter-refusal`
+| The parity exporter refuses the feature with a named reason recorded in
+`corpus/lml_conformance/parity/index.json#refused`. `refusal_reason` must
+match the refusal catalogue and the reason text must name it.
+| `boundary`
+| `tracked-gap`
+| The inventory records the feature as `partial` or `missing` with an open
+tracking issue and no differential case yet. This is an owner-tracked gap, not
+parity evidence and not a waiver of portable behavior.
+| `boundary`
+| `missing`
+| The inventory records the feature as `missing` with a tracking issue.
+|===
+
+The coverage validator fails on any of the following:
+
+* an inventory feature absent from the map (untracked) or a map feature absent
+  from the inventory;
+* a differential feature with no cases, an unknown case reference, or a tag
+  mismatch against the reviewed associations;
+* a case that is not tagged by any feature;
+* a boundary entry with no reason or owner reference, a `ruby-host-only` entry
+  whose inventory status is not `ruby-host-only`, an `exporter-refusal` entry
+  with no matching refusal or a mismatched `refusal_reason`, or a `tracked-gap`
+  entry whose inventory status is not `partial` or `missing`;
+* a supplied inventory whose SHA-256 differs from the pinned checksum, or a
+  feature count other than 115.
+
+== Differential runner
+
+The differential runner compares observations for the same case from two
+runtimes and emits a `lutaml-parity-harness-report-v1` document.
+
+=== Observation contract
+
+A `lutaml-case-observation-v1` document describes one runtime's observations:
+
+* `runtime` (`ruby` or `rust`), `runtime_version`, `package`,
+  `package_version`, optional normalized `platform`.
+* `source_revision` — the runtime's source revision when known. The promotion
+  gate compares it with the inventory baseline commit.
+* `provenance` — `kind` (`runner-replay`, `parity-report-adapter`, `supplied`,
+  or `test-fixture`), optional `path` and `sha256`.
+* `cases` — one entry per observed case with `id`, `status`
+  (`observed`, `error`, or `skipped`), `output` (JSON value; text for wire
+  formats, an object for the Hash format), optional `output_sha256`, optional
+  `data`, normalized `error`, and `skip_reason`.
+
+`output_sha256` digests canonical bytes: UTF-8 bytes for string outputs and
+key-sorted compact JSON for non-string outputs.
+
+=== Runtime sources
+
+* Ruby oracle: the corpus `expected_output`, `expected_data`, and
+  `expected_error` values are the pinned Ruby baseline oracle produced by the
+  reference implementation and pinned by the corpus manifests.
+  `tools/parity_harness.py oracle-observations` emits them as a
+  `lutaml-case-observation-v1` document with provenance kind `oracle-fixture`.
+  `differential --oracle-ruby` builds this document automatically and uses it
+  as the Ruby side for every case that has no live Ruby observation.
+* Ruby live replay: `runners/ruby/replay.rb --observations
+  ruby-observation.json` replays every package in `packages.json` against the
+  installed `lutaml` gem via `Lutaml::Model::Lml.import_bundle`, adds the
+  `@register` mappings and declared type substitutions, imports each package
+  into a fresh class graph, and records the writer output or a normalized
+  error. `--packages` selects a subset for smoke runs.
+  `LUTAML_RUBY_REVISION` sets `source_revision`. Live observations take
+  precedence over the oracle for any case they report; the oracle fills cases
+  with no live entry. A live `skipped` entry is honoured rather than replaced.
+* Rust: `tools/parity_harness.py adapt-rust --input target/parity/report.json`
+  converts the `report.json` written by the `lutaml-rs` parity harness
+  (`cargo test --locked --features xml,toml,yaml --test parity`) into a
+  `lutaml-case-observation-v1` document. The adapter preserves `executed: false`
+  cases as `skipped` with the harness's detail; it never invents output.
+* Observations can be passed directly to `differential` with
+  `--ruby-observations`/`--rust-observations`, or the Rust report with
+  `--rust-parity-report`. `--run-ruby` invokes `runners/ruby/replay.rb` and
+  records a deterministic unavailable reason when the Ruby executable is
+  missing.
+
+=== Comparison rules
+
+For a case with both observations present:
+
+* Error cases: both runtimes must report an error; the normalized
+  `reason`, `model_id`, `format`, and `location` must agree with each other
+  and with every non-null key in the corpus `expected_error`. Error class
+  names are recorded (`error_class_match` is informational because Ruby
+  exception classes and Rust error types are host-specific); a differing
+  reason fails the case.
+* Success cases: both runtimes must produce output. The comparison mode from
+  the corpus case is applied to Ruby versus Rust and to each runtime versus
+  the corpus oracle:
+  ** `bytes` — exact UTF-8 bytes.
+  ** `data` — decoded JSON values for JSON cases (booleans remain distinct
+  from numbers), exact value comparison for other formats.
+  ** `xml_tree` — the `expanded-names-text-v1` profile: expanded
+  namespace/local names, sorted attributes, ordered children, adjacent
+  text/CDATA merged, whitespace preserved.
+* When observations include `data`, it is also compared with the corpus
+  `expected_data` (`exact-values-decimal-v1`: integers and decimals stay
+  exact strings; floats are JSON numbers).
+
+A case with a missing runtime observation is `unavailable` with an explicit
+reason naming the runtime. A case that both runtimes explicitly skipped is
+recorded with its skip reason. Neither counts as passing.
+
+=== Refusal and host boundaries
+
+The report carries the exporter refusal catalogue from
+`corpus/lml_conformance/parity/index.json#refused` as `refusals` entries with
+`status: "declared"` and `evidence: "parity-exporter-refusal"`. They are
+recorded catalogue evidence, not differential passes. Boundary features are
+reported with their boundary kind, reason, and owner reference in `features`;
+they are excluded from the differential pass denominator and never expanded
+into synthetic passes.
+
+`--runner-result-out PATH` also writes a `lutaml-runner-result-v1`
+compatibility record for the differential lane. Any non-passing case
+(including `unavailable` and `skipped`) is reported as `FAIL` with its detail
+so the compatibility view never turns missing evidence into a pass.
+
+=== Gate
+
+`--gate` exits with status 1 when coverage validation reports an error, any
+case fails, or any differential feature is not fully passing. Missing
+observations therefore fail the gate; run the command without `--gate` to
+produce an incomplete report that lists the reasons.
+
+== Native versus pure-Ruby differential
+
+`runners/ruby/native_lane_diff.rb` exercises the Magnus-accelerated lanes:
+
+* KV lanes `kv-json`, `kv-yaml`, `kv-toml`, and `kv-hash`: hydrate the same
+  JSON document through `Config.native_kv_lane = :ruby` and
+  `Config.native_kv_lane = :native`, compare attribute state and emitted
+  output, then hydrate each lane's output through the other lane
+  (`cross-hydrate`). Each check must pass for the lane to be `passing`.
+* Future lanes `xml`, `streaming`, `lml`, `grammar`, and `canon`: reported as
+  `unavailable` when the extension advertises none of the expected capability
+  atoms (`xml_lane`/`xml_emit`/`xml_parse`, `stream_lane`/`streaming`,
+  `lml_parse`, `grammar_lens`/`constrained_decoding`,
+  `canonical_equivalence`), or `not-exercised` with the advertised capability
+  named when a capability exists but no lane differential is defined. The
+  current extension is KV-only, so these rows are explicit, deterministic
+  statuses rather than missing data.
+
+When the extension is not loaded or `Lutaml::Native.plan_path_compatible?` is
+false, every KV lane is `skipped` with the extension load error or capability
+probe reason, and the overall status is `skipped`. When the Ruby executable is
+not found, `tools/parity_harness.py native-lanes` synthesizes the same
+deterministic skipped document naming the missing executable; the command
+exits 0 under `--gate` unless `--require-native` is supplied, which requires
+every KV lane to be passing.
+
+== Promotion evidence
+
+`tools/parity_harness.py promote --report <parity-report.json>
+--parity-inventory <inventory.yaml> --verified YYYY-MM-DD` emits a
+`lutaml-promotion-evidence-v1` document. It never edits `inventory.yaml` and
+never changes reviewed statuses.
+
+For each inventory feature:
+
+* Boundary rows are recorded with `verdict: "boundary"` and no evidence.
+* Differential rows are `evidence-ready` only when every mapped case passed,
+  `--verified` is a valid date, the Rust observation `source_revision` is
+  recorded and equals the inventory baseline commit, any live Ruby observation
+  revision equals the Ruby baseline commit, and the recorded fixture and test
+  paths exist. The feature records `evidence_provenance` naming whether its
+  Ruby side came from `oracle-fixture` (the pinned Ruby corpus oracle) or live
+  `runner-replay` observations. Evidence-ready rows carry a
+  `promotion_evidence` object with the same field names and shapes as the
+  inventory:
+
+[source,json]
+----
+{
+  "verified": "2027-01-01",
+  "baselines": {"ruby": "<ruby_commit>", "rust": "<rust_main_commit>"},
+  "corpus_cases": ["parity/vase-json", "..."],
+  "fixtures": ["corpus/lml_conformance/parity/index.json", "..."],
+  "ruby_fixture": null,
+  "tests": ["tests/test_parity_harness.py"],
+  "test_cases": ["tests/test_parity_harness.py::TestPromotionEvidence::test_evidence_fields_match_contract"],
+  "commands": ["...", "..."]
+}
+----
+
+* Otherwise the row is `blocked` with explicit blockers (unpassing cases,
+  missing verified date, missing or mismatched baseline revision, missing
+  fixture or test path).
+
+The supplied `fixtures` paths are testsuite repository paths; the document's
+`inventory` block identifies the inventory repository, path, revision, and
+baseline so a consumer can map them. `promote --gate` exits 1 when the source
+report is not `passing`, reports errors, or any differential row is blocked.
+
+== Commands
+
+[source,sh]
+----
+# Validate the 115-row coverage map and write the coverage report.
+python3 tools/parity_harness.py coverage \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --out reports/feature-coverage.json \
+  --summary-out reports/feature-coverage.md --gate
+
+# Emit the Ruby oracle observation and adapt the Rust parity report.
+python3 tools/parity_harness.py oracle-observations \
+  --out ruby-oracle.json
+python3 tools/parity_harness.py adapt-rust \
+  --input .lutaml-rs-parity/target/parity/report.json \
+  --out rust-observation.json
+
+# Build the Ruby <-> Rust differential report (oracle Ruby side).
+python3 tools/parity_harness.py differential \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --oracle-ruby \
+  --rust-observations rust-observation.json \
+  --out reports/parity-harness-report.json \
+  --summary-out reports/parity-harness-report.md \
+  --runner-result-out reports/parity-runner-result.json --gate
+
+# Run the native vs pure-Ruby KV lane differential.
+python3 tools/parity_harness.py native-lanes \
+  --out reports/native-lane-diff.json \
+  --summary-out reports/native-lane-diff.md --gate --require-native
+
+# Emit promotion evidence from a passing report.
+python3 tools/parity_harness.py promote \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --report reports/parity-harness-report.json \
+  --verified 2027-01-01 \
+  --out reports/promotion-evidence.json \
+  --summary-out reports/promotion-evidence.md --gate
+
+# Validate documents against their schemas.
+python3 tools/parity_harness.py validate \
+  --coverage-report reports/feature-coverage.json \
+  --parity-report reports/parity-harness-report.json \
+  --native-lanes reports/native-lane-diff.json \
+  --promotion reports/promotion-evidence.json
+----
+
+The command exits with status 2 for malformed inputs or schema violations.
+To add live Ruby observations alongside the oracle, run
+`ruby runners/ruby/replay.rb --observations ruby-observation.json` and pass
+`--ruby-observations ruby-observation.json` together with `--oracle-ruby`; the
+live observation takes precedence per case.
+
+== Schema families
+
+The parity harness adds these version-1 schema families alongside the existing
+conformance report schemas; the conformance report schema stays frozen at
+`lutaml-conformance-report-v1`:
+
+[cols="1,2",options="header"]
+|===
+| Schema | Document
+| `schema/feature-coverage-map.schema.json` | Input coverage map (`lutaml-feature-coverage-map-v1`).
+| `schema/feature-coverage.schema.json` | Coverage report (`lutaml-feature-coverage-v1`).
+| `schema/case-observation.schema.json` | Per-runtime observation (`lutaml-case-observation-v1`).
+| `schema/parity-harness-report.schema.json` | Differential report (`lutaml-parity-harness-report-v1`).
+| `schema/native-lane-diff.schema.json` | Native-versus-pure-Ruby lane report (`lutaml-native-lane-diff-v1`).
+| `schema/promotion-evidence.schema.json` | Promotion evidence (`lutaml-promotion-evidence-v1`).
+|===
+
+== Determinism
+
+All reports sort cases, features, refusal entries, observations, and error
+lists before serialization. No report embeds a wall-clock timestamp unless
+`--generated-at` is supplied, and no source revision unless `--source-revision`
+(or `GITHUB_SHA` for the differential report) supplies one. Two identical
+runs produce byte-identical JSON and Markdown.
+
+== Tests
+
+[source,sh]
+----
+python3 -m unittest discover -s tests -v
+----
+
+`tests/test_parity_harness.py` covers the pinned inventory parser, the
+115-row coverage report and every coverage validation error, the comparison
+engine for bytes/data/xml_tree/error modes, Rust parity report adaptation,
+determinism, the differential gate and runner-result compatibility view,
+missing-observation semantics, native lane deterministic skips and supplied
+documents, promotion evidence contract fields and blockers, and schema
+rejection.

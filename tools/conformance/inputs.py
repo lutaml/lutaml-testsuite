@@ -234,6 +234,15 @@ def load_parity_inventory(
     except UnicodeDecodeError as error:
         raise CorpusError("%s is not UTF-8: %s" % (path, error)) from error
     parsed = parse_parity_inventory(text)
+    features = [
+        {
+            "id": feature["id"],
+            "area": feature["area"],
+            "status": feature["status"],
+            "open_task": feature["open_task"],
+        }
+        for feature in parsed["features"]
+    ]
     return {
         "status": "reported",
         "reason": None,
@@ -242,5 +251,5 @@ def load_parity_inventory(
         "schema_version": parsed["schema_version"],
         "baseline": parsed["baseline"],
         "counts": parsed["counts"],
-        "features": parsed["features"],
+        "features": features,
     }

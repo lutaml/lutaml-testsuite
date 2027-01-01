@@ -1,0 +1,122 @@
+{
+  "schema": "lutaml-parity-program-v1",
+  "schema_version": 1,
+  "inventory_revision": "77beb101550e20078261226d99bfde8070b61fec",
+  "packages": [
+    {
+      "name": "core",
+      "prefix": "core",
+      "bundle": {
+        "file": "corpus/lml_conformance/core/schema.json"
+      },
+      "cases": {
+        "file": "corpus/lml_conformance/core/index.json",
+        "key": "cases"
+      }
+    },
+    {
+      "name": "preservation",
+      "prefix": "preservation",
+      "bundle": {
+        "file": "corpus/lml_conformance/preservation/schema.json"
+      },
+      "cases": {
+        "file": "corpus/lml_conformance/preservation/index.json",
+        "key": "cases"
+      }
+    },
+    {
+      "name": "parity",
+      "prefix": "parity",
+      "bundle": {
+        "file": "corpus/lml_conformance/parity/schema.json"
+      },
+      "cases": {
+        "file": "corpus/lml_conformance/parity/index.json",
+        "key": "cases"
+      }
+    },
+    {
+      "name": "builtin-scalars",
+      "prefix": "builtin-scalars",
+      "bundle": {
+        "file": "corpus/parity_program/builtin_scalars_corpus.json",
+        "key": "bundle"
+      },
+      "cases": {
+        "file": "corpus/parity_program/builtin_scalars_corpus.json",
+        "key": "cases"
+      }
+    },
+    {
+      "name": "builtin-parity",
+      "prefix": "builtin-parity",
+      "bundle": {
+        "file": "corpus/parity_program/builtin_parity_bundle.json"
+      },
+      "cases": {
+        "file": "corpus/parity_program/builtin_parity_corpus.json",
+        "key": "cases"
+      }
+    },
+    {
+      "name": "model-choices",
+      "prefix": "model-choices",
+      "bundle": {
+        "file": "corpus/parity_program/model_choices.json",
+        "key": "bundle"
+      },
+      "cases": {
+        "file": "corpus/parity_program/model_choices.json",
+        "key": "cases"
+      },
+      "adapter": "model-choices"
+    },
+    {
+      "name": "polymorphic-kennel",
+      "prefix": "polymorphic-kennel",
+      "bundle": {
+        "file": "corpus/portable/ruby-polymorphic-kennel.bundle.json"
+      },
+      "cases": {
+        "file": "corpus/parity_program/supplemental_cases.json",
+        "filter_package": "polymorphic-kennel"
+      },
+      "namespace": "object"
+    },
+    {
+      "name": "collection-sorting",
+      "prefix": "collection-sorting",
+      "bundle": {
+        "file": "corpus/parity_program/collection_sorting.json"
+      },
+      "cases": {
+        "file": "corpus/parity_program/supplemental_cases.json",
+        "filter_package": "collection-sorting"
+      }
+    },
+    {
+      "name": "register-resolution",
+      "prefix": "register-resolution",
+      "bundle": {
+        "file": "corpus/parity_program/register_resolution.json"
+      },
+      "cases": {
+        "file": "corpus/parity_program/supplemental_cases.json",
+        "filter_package": "register-resolution"
+      }
+    },
+    {
+      "name": "type-substitution",
+      "prefix": "type-substitution",
+      "bundle": {
+        "file": "corpus/parity_program/type_substitution.json"
+      },
+      "cases": {
+        "file": "corpus/parity_program/supplemental_cases.json",
+        "filter_package": "type-substitution"
+      },
+      "adapter": "type-substitutions"
+    }
+  ]
+}

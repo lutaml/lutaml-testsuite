@@ -219,7 +219,7 @@ class TestCorpusAnalysis(unittest.TestCase):
     def test_manifest_verifies(self):
         manifest = verify_manifest(str(ROOT))
         self.assertEqual(manifest["suite"], 1)
-        self.assertEqual(manifest["files"], 31)
+        self.assertEqual(manifest["files"], 43)
         self.assertTrue(manifest["verified"])
         self.assertRegex(manifest["digest"], r"^sha256:[0-9a-f]{64}$")
 
@@ -369,7 +369,7 @@ class TestReportBuild(unittest.TestCase):
         )
         self.assertEqual(
             report["parity"]["inventory"]["expected"]["revision"],
-            "ef775ef2bede33354163a5c10f99c9dbf1517d46",
+            "77beb101550e20078261226d99bfde8070b61fec",
         )
         self.assertEqual(report["platforms"], [])
         self.assertEqual(report["versions"]["runtimes"], [])

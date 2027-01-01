@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/parity-harness-report.schema.json",
+  "title": "LutaML parity harness report v1",
+  "description": "Deterministic Ruby <-> Rust differential report over the pinned parity inventory, the reviewed feature coverage map, and supplied runtime observations. Features are either covered by passing differential cases or declared boundaries; unobserved cases carry explicit reasons and never count as passing.",
+  "type": "object",
+  "required": [
+    "report_schema",
+    "schema_version",
+    "suite",
+    "inventory",
+    "coverage",
+    "observations",
+    "summary",
+    "cases",
+    "features",
+    "refusals",
+    "status",
+    "gate_failures",
+    "errors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "report_schema": { "const": "lutaml-parity-harness-report-v1" },
+    "schema_version": { "const": 1 },
+    "suite": { "$ref": "#/$defs/suite" },
+    "inventory": { "$ref": "#/$defs/inventory" },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "observations": { "$ref": "#/$defs/observations" },
+    "summary": { "$ref": "#/$defs/summary" },
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/case_result" }
+    },
+    "features": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/feature_result" }
+    },
+    "refusals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/refusal" }
+    },
+    "status": { "enum": ["passing", "failed", "incomplete"] },
+    "gate_failures": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nullable_string": { "type": ["string", "null"] },
+    "count_map": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "suite": {
+      "type": "object",
+      "required": ["name", "manifest_suite", "source_revision", "generated_at"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "manifest_suite": { "type": ["integer", "null"] },
+        "source_revision": { "$ref": "#/$defs/nullable_string" },
+        "generated_at": { "$ref": "#/$defs/nullable_string" }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path",
+        "revision",
+        "sha256",
+        "feature_count",
+        "baseline"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": { "$ref": "#/$defs/nullable_string" },
+        "path": { "$ref": "#/$defs/nullable_string" },
+        "revision": { "$ref": "#/$defs/nullable_string" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "feature_count": { "type": "integer", "minimum": 0 },
+        "baseline": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["path", "sha256", "summary", "errors"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "summary": {
+          "type": "object",
+          "required": ["total", "differential", "boundary"],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "differential": { "type": "integer", "minimum": 0 },
+            "boundary": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "required": ["ruby", "rust"],
+      "additionalProperties": false,
+      "properties": {
+        "ruby": { "$ref": "#/$defs/observation_set" },
+        "rust": { "$ref": "#/$defs/observation_set" }
+      }
+    },
+    "observation_set": {
+      "type": "object",
+      "required": ["supplied", "reason", "source_revision", "documents"],
+      "additionalProperties": false,
+      "properties": {
+        "supplied": { "type": "boolean" },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "source_revision": { "$ref": "#/$defs/nullable_string" },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "runtime_version",
+              "package",
+              "package_version",
+              "source_revision",
+              "provenance",
+              "source",
+              "cases"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "runtime": { "type": "string", "minLength": 1 },
+              "runtime_version": { "$ref": "#/$defs/nullable_string" },
+              "package": { "$ref": "#/$defs/nullable_string" },
+              "package_version": { "$ref": "#/$defs/nullable_string" },
+              "source_revision": { "$ref": "#/$defs/nullable_string" },
+              "provenance": {
+                "type": ["object", "null"],
+                "required": ["kind", "path", "sha256"],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": { "$ref": "#/$defs/nullable_string" },
+                  "path": { "$ref": "#/$defs/nullable_string" },
+                  "sha256": {
+                    "type": ["string", "null"],
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              },
+              "source": {
+                "type": ["object", "null"],
+                "required": ["path", "sha256"],
+                "additionalProperties": false,
+                "properties": {
+                  "path": { "$ref": "#/$defs/nullable_string" },
+                  "sha256": {
+                    "type": ["string", "null"],
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              },
+              "cases": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["features", "cases", "refusals", "gate_failures"],
+      "additionalProperties": false,
+      "properties": {
+        "features": {
+          "type": "object",
+          "required": [
+            "total",
+            "differential_passing",
+            "differential_failed",
+            "differential_incomplete",
+            "boundary"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "differential_passing": { "type": "integer", "minimum": 0 },
+            "differential_failed": { "type": "integer", "minimum": 0 },
+            "differential_incomplete": { "type": "integer", "minimum": 0 },
+            "boundary": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "cases": {
+          "type": "object",
+          "required": ["total", "passing", "failed", "unavailable", "skipped"],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "passing": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "unavailable": { "type": "integer", "minimum": 0 },
+            "skipped": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "refusals": { "type": "integer", "minimum": 0 },
+        "gate_failures": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "case_result": {
+      "type": "object",
+      "required": [
+        "id",
+        "package",
+        "format",
+        "comparison",
+        "feature_ids",
+        "status",
+        "ruby",
+        "rust",
+        "comparison_detail",
+        "detail",
+        "skip_reason",
+        "fixture",
+        "bundle_fixture"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "package": { "$ref": "#/$defs/nullable_string" },
+        "format": { "$ref": "#/$defs/nullable_string" },
+        "comparison": { "$ref": "#/$defs/nullable_string" },
+        "feature_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "status": {
+          "enum": ["passing", "failed", "unavailable", "skipped"]
+        },
+        "ruby": { "$ref": "#/$defs/observation_side" },
+        "rust": { "$ref": "#/$defs/observation_side" },
+        "comparison_detail": {
+          "type": "object",
+          "required": [
+            "mode",
+            "ruby_matches_rust",
+            "ruby_matches_oracle",
+            "rust_matches_oracle",
+            "data_compared",
+            "error_class_match"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "$ref": "#/$defs/nullable_string" },
+            "ruby_matches_rust": { "type": ["boolean", "null"] },
+            "ruby_matches_oracle": { "type": ["boolean", "null"] },
+            "rust_matches_oracle": { "type": ["boolean", "null"] },
+            "data_compared": { "type": "boolean" },
+            "error_class_match": { "type": ["boolean", "null"] }
+          }
+        },
+        "detail": { "$ref": "#/$defs/nullable_string" },
+        "skip_reason": { "$ref": "#/$defs/nullable_string" },
+        "fixture": { "$ref": "#/$defs/nullable_string" },
+        "bundle_fixture": { "$ref": "#/$defs/nullable_string" }
+      }
+    },
+    "observation_side": {
+      "type": "object",
+      "required": ["observed"],
+      "additionalProperties": false,
+      "properties": {
+        "observed": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/nullable_string" },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "output_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "error_reason": { "$ref": "#/$defs/nullable_string" },
+        "error_class": { "$ref": "#/$defs/nullable_string" },
+        "detail": { "$ref": "#/$defs/nullable_string" },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "runtime_version",
+              "package",
+              "package_version",
+              "source_revision",
+              "provenance_kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "runtime": { "type": "string", "minLength": 1 },
+              "runtime_version": { "$ref": "#/$defs/nullable_string" },
+              "package": { "$ref": "#/$defs/nullable_string" },
+              "package_version": { "$ref": "#/$defs/nullable_string" },
+              "source_revision": { "$ref": "#/$defs/nullable_string" },
+              "provenance_kind": { "$ref": "#/$defs/nullable_string" }
+            }
+          }
+        }
+      }
+    },
+    "boundary": {
+      "type": ["object", "null"],
+      "required": ["kind", "reason", "owner_reference", "refusal_reason"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "$ref": "#/$defs/nullable_string" },
+        "reason": { "$ref": "#/$defs/nullable_string" },
+        "owner_reference": { "$ref": "#/$defs/nullable_string" },
+        "refusal_reason": { "$ref": "#/$defs/nullable_string" }
+      }
+    },
+    "feature_result": {
+      "type": "object",
+      "required": [
+        "id",
+        "area",
+        "inventory_status",
+        "disposition",
+        "status",
+        "cases",
+        "case_statuses",
+        "failing_cases",
+        "unavailable_cases",
+        "fixtures",
+        "boundary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "area": { "type": "string", "minLength": 1 },
+        "inventory_status": { "type": "string", "minLength": 1 },
+        "disposition": { "$ref": "#/$defs/nullable_string" },
+        "status": { "type": "string", "minLength": 1 },
+        "cases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "case_statuses": { "$ref": "#/$defs/count_map" },
+        "failing_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "detail"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "detail": { "$ref": "#/$defs/nullable_string" }
+            }
+          }
+        },
+        "unavailable_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status", "detail"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "status": { "type": "string", "minLength": 1 },
+              "detail": { "$ref": "#/$defs/nullable_string" }
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "boundary": { "$ref": "#/$defs/boundary" }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "required": [
+        "feature_id",
+        "reason",
+        "detail",
+        "model_id",
+        "source",
+        "status",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "feature_id": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string" },
+        "model_id": { "$ref": "#/$defs/nullable_string" },
+        "source": { "type": "string", "minLength": 1 },
+        "status": { "const": "declared" },
+        "evidence": { "const": "parity-exporter-refusal" }
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/native-lane-diff.schema.json",
+  "title": "LutaML native vs pure-Ruby lane differential v1",
+  "description": "Result of running the KV lanes (JSON, YAML, TOML, Hash) through the pure-Ruby lane and the Magnus-accelerated native lane and comparing outputs, hydration state and cross-lane round trips. Future lanes (XML, streaming, LML, grammar, canon) report their advertised capability status or an explicit unavailable reason; a missing native extension records skipped with a reason and never a passing result.",
+  "type": "object",
+  "required": [
+    "native_lane_diff_schema",
+    "schema_version",
+    "runtime",
+    "runtime_version",
+    "package",
+    "package_version",
+    "platform",
+    "extension",
+    "lanes",
+    "status",
+    "errors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "native_lane_diff_schema": { "const": "lutaml-native-lane-diff-v1" },
+    "schema_version": { "const": 1 },
+    "runtime": { "const": "ruby" },
+    "runtime_version": { "type": ["string", "null"] },
+    "package": { "type": "string", "minLength": 1 },
+    "package_version": { "type": ["string", "null"] },
+    "platform": {
+      "type": ["object", "null"],
+      "required": ["os", "arch"],
+      "additionalProperties": false,
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 },
+        "os_version": { "type": ["string", "null"] },
+        "label": { "type": ["string", "null"] }
+      }
+    },
+    "extension": {
+      "type": "object",
+      "required": [
+        "loaded",
+        "version",
+        "load_error",
+        "plan_path_compatible",
+        "capabilities"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "loaded": { "type": "boolean" },
+        "version": { "type": ["string", "null"] },
+        "load_error": { "type": ["string", "null"] },
+        "plan_path_compatible": { "type": "boolean" },
+        "capabilities": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "lanes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["lane", "format", "status", "reason", "cases"],
+        "additionalProperties": false,
+        "properties": {
+          "lane": { "type": "string", "minLength": 1 },
+          "format": { "type": ["string", "null"] },
+          "status": {
+            "enum": [
+              "passing",
+              "failed",
+              "skipped",
+              "unavailable",
+              "not-exercised"
+            ]
+          },
+          "reason": { "type": ["string", "null"] },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "status", "detail"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "status": { "enum": ["passing", "failed", "skipped"] },
+                "detail": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": { "enum": ["passing", "failed", "skipped"] },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

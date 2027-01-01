@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/feature-coverage-map.schema.json",
+  "title": "LutaML feature coverage map v1",
+  "description": "Reviewed mapping from every lutaml-rs parity inventory feature ID to either named differential cases or an owner-approved boundary with a reason. Validated against the pinned 115-row inventory and the differential corpus.",
+  "type": "object",
+  "required": ["coverage_schema", "schema_version", "inventory", "features"],
+  "additionalProperties": false,
+  "properties": {
+    "coverage_schema": { "const": "lutaml-feature-coverage-map-v1" },
+    "schema_version": { "const": 1 },
+    "inventory": { "$ref": "#/$defs/inventory" },
+    "packages": { "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"] },
+    "features": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/differential" },
+          { "$ref": "#/$defs/boundary" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "inventory": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path",
+        "revision",
+        "sha256",
+        "feature_count",
+        "schema_version",
+        "baseline"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "feature_count": { "type": "integer", "minimum": 1 },
+        "schema_version": { "type": "integer", "minimum": 1 },
+        "baseline": {
+          "type": "object",
+          "required": [
+            "ruby_commit",
+            "ruby_release",
+            "rust_main_commit",
+            "rust_crate_version"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ruby_commit": { "type": "string", "minLength": 1 },
+            "ruby_release": { "type": "string", "minLength": 1 },
+            "rust_main_commit": { "type": "string", "minLength": 1 },
+            "rust_crate_version": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "differential": {
+      "type": "object",
+      "required": ["disposition", "cases"],
+      "additionalProperties": false,
+      "properties": {
+        "disposition": { "const": "differential" },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "required": ["disposition", "kind", "reason", "owner_reference"],
+      "additionalProperties": false,
+      "properties": {
+        "disposition": { "const": "boundary" },
+        "kind": {
+          "enum": ["ruby-host-only", "exporter-refusal", "tracked-gap", "missing"]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "owner_reference": { "type": "string", "minLength": 1 },
+        "refusal_reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
