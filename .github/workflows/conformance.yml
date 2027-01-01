@@ -223,6 +223,29 @@ jobs:
       - name: Install Rust 1.85.0
         shell: bash
         run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Align the pinned baseline YAML consumer dependency pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The pinned baseline locks yeptris 0.6.120 through moxml and
+          # lutaml-rs, while its generated YAML consumer crate template still
+          # declares yeptris = "=0.6.113". Generated consumers are created under
+          # the workspace target/ directory and inherit the workspace lock, and
+          # both yeptris packages declare links = "yeptris", so cargo refuses to
+          # resolve two copies. Align the consumer pin with the baseline lock;
+          # the code under test and Cargo.lock are unchanged.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path(".lutaml-rs-parity/tests/support/parity.rs")
+          text = path.read_text(encoding="utf-8")
+          stale = 'yeptris = "=0.6.113"'
+          pinned = 'yeptris = "=0.6.120"'
+          if text.count(stale) != 1:
+              raise SystemExit(
+                  "unexpected yeptris consumer pin in the pinned baseline: %d matches" % text.count(stale)
+              )
+          path.write_text(text.replace(stale, pinned), encoding="utf-8")
+          PY
       - name: Run the lutaml-rs parity harness at the pinned baseline
         shell: bash
         env:

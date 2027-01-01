@@ -191,9 +191,9 @@ The `report` job downloads every runner-result artifact, checks out the parity
 inventory at the revision pinned by `corpus/parity_inventory_pin.json`, builds
 and validates the report, summary, and badges, writes the summary to the GitHub
 step summary, and fails on regressions. The `parity` job validates the 115-row
-coverage map, runs the Ruby parity-program replay and the pinned `lutaml-rs`
-parity harness, builds the Ruby/Rust differential report, runs the native
-versus pure-Ruby KV lane differential, and emits promotion evidence; it fails
+coverage map, runs the pinned `lutaml-rs` parity harness, builds the Ruby/Rust
+differential report against the pinned Ruby oracle, runs the native versus
+pure-Ruby KV lane differential, and emits promotion evidence; it fails
 on any coverage, case, lane, or evidence regression. On a published release,
 the `release-asset` job attaches the report JSON, Markdown summary, SVG badge,
 shields.io endpoint JSON, and the parity harness reports to the release for the

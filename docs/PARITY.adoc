@@ -36,6 +36,16 @@ testsuite-authored `packages.json` and `supplemental_cases.json` describe the
 ten replayed packages.
 |===
 
+The parity CI job aligns one dependency pin in the pinned Rust baseline before
+running its parity harness. The baseline locks `yeptris` 0.6.120 through
+`moxml` and the crate's optional `yeptris` dependency, while its generated
+YAML consumer crate template still declares `yeptris = "=0.6.113"`. Generated
+consumers are created under the workspace `target/` directory and inherit the
+workspace lock, and both `yeptris` packages declare `links = "yeptris"`, so
+cargo refuses to resolve two copies. The job rewrites that template pin from
+`=0.6.113` to `=0.6.120` in `tests/support/parity.rs`; the code under test and
+the baseline `Cargo.lock` are unchanged.
+
 `corpus/parity_program/packages.json` declares the differential corpus
 packages:
 
