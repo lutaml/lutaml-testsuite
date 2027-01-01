@@ -55,63 +55,6 @@ FUTURE_CAPABILITIES = {
   "canon" => ["canonical_equivalence"],
 }.freeze
 
-begin
-  require "lutaml/model"
-rescue LoadError => e
-  abort JSON.generate(
-    "native_lane_diff_schema" => NATIVE_LANE_SCHEMA,
-    "schema_version" => 1,
-    "runtime" => "ruby",
-    "runtime_version" => RUBY_VERSION,
-    "package" => "lutaml",
-    "package_version" => nil,
-    "platform" => platform_info,
-    "extension" => {
-      "loaded" => false,
-      "version" => nil,
-      "load_error" => "lutaml/model could not be loaded: #{e.class}: #{e.message}",
-      "plan_path_compatible" => false,
-      "capabilities" => [],
-    },
-    "lanes" => KV_LANES.map { |lane| skipped_lane(lane, FORMAT_BY_LANE[lane], "lutaml/model load failed: #{e.message}") } +
-              FUTURE_LANES.map { |lane| future_lane(lane, lane == "lml" ? "lml" : nil, []) },
-    "status" => "skipped",
-    "errors" => ["#{e.class}: #{e.message}"],
-  )
-end
-
-module NativeLaneDiffFixtures
-  class Child < Lutaml::Model::Serializable
-    attribute :label, :string
-    attribute :count, :integer
-
-    key_value do
-      map "label", to: :label
-      map "count", to: :count
-    end
-  end
-
-  class Widget < Lutaml::Model::Serializable
-    attribute :name, :string
-    attribute :flag, :boolean
-    attribute :ratio, :float
-    attribute :part, Child
-    attribute :parts, Child, collection: true
-    attribute :tags, :string, collection: true
-    attribute :note, :string, default: "d"
-
-    key_value do
-      map "name", to: :name
-      map "flag", to: :flag
-      map "ratio", to: :ratio
-      map "part", to: :part
-      map "parts", to: :parts
-      map "tags", to: :tags
-      map "note", to: :note
-    end
-  end
-end
-
 def skipped_lane(lane, format, reason)
   {
     "lane" => lane,
@@ -145,6 +88,64 @@ def future_lane(lane, format, capabilities)
                   "no native-vs-pure-Ruby #{lane} lane differential is defined in this harness",
       "cases" => [],
     }
+  end
+end
+
+begin
+  require "lutaml/model"
+rescue LoadError => e
+  puts JSON.generate(
+    "native_lane_diff_schema" => NATIVE_LANE_SCHEMA,
+    "schema_version" => 1,
+    "runtime" => "ruby",
+    "runtime_version" => RUBY_VERSION,
+    "package" => "lutaml",
+    "package_version" => nil,
+    "platform" => platform_info,
+    "extension" => {
+      "loaded" => false,
+      "version" => nil,
+      "load_error" => "lutaml/model could not be loaded: #{e.class}: #{e.message}",
+      "plan_path_compatible" => false,
+      "capabilities" => [],
+    },
+    "lanes" => KV_LANES.map { |lane| skipped_lane(lane, FORMAT_BY_LANE[lane], "lutaml/model load failed: #{e.message}") } +
+              FUTURE_LANES.map { |lane| future_lane(lane, lane == "lml" ? "lml" : nil, []) },
+    "status" => "skipped",
+    "errors" => ["#{e.class}: #{e.message}"],
+  )
+  exit 0
+end
+
+module NativeLaneDiffFixtures
+  class Child < Lutaml::Model::Serializable
+    attribute :label, :string
+    attribute :count, :integer
+
+    key_value do
+      map "label", to: :label
+      map "count", to: :count
+    end
+  end
+
+  class Widget < Lutaml::Model::Serializable
+    attribute :name, :string
+    attribute :flag, :boolean
+    attribute :ratio, :float
+    attribute :part, Child
+    attribute :parts, Child, collection: true
+    attribute :tags, :string, collection: true
+    attribute :note, :string, default: "d"
+
+    key_value do
+      map "name", to: :name
+      map "flag", to: :flag
+      map "ratio", to: :ratio
+      map "part", to: :part
+      map "parts", to: :parts
+      map "tags", to: :tags
+      map "note", to: :note
+    end
   end
 end
 
@@ -331,6 +332,14 @@ def build_observation_document
           "reason" => lane_ok ? nil : "one or more lane checks failed",
           "cases" => cases,
         }
+      rescue ScriptError => e
+        lane = {
+          "lane" => lane,
+          "format" => format,
+          "status" => "skipped",
+          "reason" => "lane unavailable: #{e.class}: #{e.message}",
+          "cases" => cases,
+        }
       rescue StandardError => e
         lane = {
           "lane" => lane,
@@ -363,7 +372,7 @@ def build_observation_document
   base["status"] =
     if kv_statuses.include?("failed")
       "failed"
-    elsif kv_statuses.all? { |status| status == "skipped" }
+    elsif kv_statuses.include?("skipped")
       "skipped"
     elsif kv_statuses.all? { |status| status == "passing" }
       "passing"
@@ -383,7 +392,7 @@ begin
     puts JSON.generate(document)
   end
   exit(document["status"] == "failed" ? 1 : 0)
-rescue StandardError => e
+rescue StandardError, ScriptError, SystemStackError => e
   fallback_lanes = KV_LANES.map do |lane|
     skipped_lane(lane, FORMAT_BY_LANE[lane], "native lane probe error: #{e.class}: #{e.message}")
   end

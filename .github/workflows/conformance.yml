@@ -220,6 +220,8 @@ jobs:
           ruby-version: "3.4"
       - name: Install lutaml ${{ env.LUTAML_RUBY_BASELINE_VERSION }}
         run: gem install lutaml -v "$LUTAML_RUBY_BASELINE_VERSION" --no-document
+      - name: Install the tomlib TOML codec for the native lane differential
+        run: gem install tomlib --no-document
       - name: Install Rust 1.85.0
         shell: bash
         run: rustup toolchain install 1.85.0 --profile minimal

@@ -239,13 +239,18 @@ produce an incomplete report that lists the reasons.
 
 When the extension is not loaded or `Lutaml::Native.plan_path_compatible?` is
 false, every KV lane is `skipped` with the extension load error or capability
-probe reason, and the overall status is `skipped`. When the Ruby executable is
+probe reason, and the overall status is `skipped`. A KV lane whose codec gem
+is unavailable (for example `tomlib` for the TOML lane) is recorded as
+`skipped` with the load error as its reason; the parity CI job installs
+`tomlib` alongside the pinned Ruby baseline so the TOML lane runs against the
+default adapter. The overall status is `failed`
+when any lane failed, `skipped` when any lane was skipped and none failed, and
+`passing` only when all four KV lanes pass. When the Ruby executable is
 not found, `tools/parity_harness.py native-lanes` synthesizes the same
 deterministic skipped document naming the missing executable. A differential
-script that fails without emitting a document, including a native extension
-panic that terminates the Ruby process, is recorded as a deterministic skipped
-document whose reason carries the first line of the Ruby error output (the
-raise site and message). The command exits 0 under `--gate` unless
+script that fails without emitting a document is recorded as a deterministic
+skipped document whose reason carries the first line of the Ruby error output
+(the raise site and message). The command exits 0 under `--gate` unless
 `--require-native` is supplied, which requires every KV lane to be passing.
 
 == Promotion evidence
