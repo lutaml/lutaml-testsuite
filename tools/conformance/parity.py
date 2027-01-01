@@ -33,7 +33,6 @@ PARITY_REPORT_SCHEMA = "lutaml-parity-harness-report-v1"
 OBSERVATION_SCHEMA = "lutaml-case-observation-v1"
 NATIVE_LANE_SCHEMA = "lutaml-native-lane-diff-v1"
 PROMOTION_SCHEMA = "lutaml-promotion-evidence-v1"
-COVERAGE_MAP_SCHEMA = "lutaml-feature-coverage-map-v1"
 
 COVERAGE_REPORT_SCHEMA_NAME = "feature-coverage.schema.json"
 PARITY_REPORT_SCHEMA_NAME = "parity-harness-report.schema.json"
@@ -42,7 +41,6 @@ NATIVE_LANE_SCHEMA_NAME = "native-lane-diff.schema.json"
 PROMOTION_SCHEMA_NAME = "promotion-evidence.schema.json"
 
 BOUNDARY_KINDS = ("ruby-host-only", "exporter-refusal", "tracked-gap", "missing")
-RUNTIMES = ("ruby", "rust")
 KV_LANES = ("kv-json", "kv-yaml", "kv-toml", "kv-hash")
 FUTURE_LANES = ("xml", "streaming", "lml", "grammar", "canon")
 REQUIRED_NATIVE_LANES = KV_LANES + FUTURE_LANES
@@ -115,16 +113,6 @@ def _read_json(path: str) -> Any:
         raise CorpusError("cannot read %s: %s" % (path, error)) from error
     except ValueError as error:
         raise CorpusError("invalid JSON in %s: %s" % (path, error)) from error
-
-
-def _read_text(path: str) -> str:
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return handle.read()
-    except OSError as error:
-        raise CorpusError("cannot read %s: %s" % (path, error)) from error
-    except UnicodeDecodeError as error:
-        raise CorpusError("%s is not UTF-8: %s" % (path, error)) from error
 
 
 def _sha256_file(path: str) -> str:

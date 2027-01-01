@@ -136,7 +136,7 @@ def passing_report_dict():
     )
 
 
-def passing_report(*args):
+def passing_report():
     return passing_report_dict()
 
 

@@ -45,7 +45,6 @@ from conformance.parity import (  # noqa: E402
     build_differential_report,
     build_differential_runner_result,
     build_promotion_evidence,
-    load_observations,
     run_native_lane_diff,
     validate_native_lane_document,
     native_lane_gate_failures,
@@ -53,7 +52,6 @@ from conformance.parity import (  # noqa: E402
     render_differential_summary,
     render_native_lane_summary,
     render_promotion_summary,
-    synthesize_native_skip,
 )
 from conformance.schema import SchemaStore, SchemaValidationError  # noqa: E402
 
