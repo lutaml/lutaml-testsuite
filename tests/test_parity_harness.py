@@ -1068,6 +1068,40 @@ class TestNativeLanes(unittest.TestCase):
             self.assertEqual(required.returncode, 1)
             self.assertIn("gate: lane kv-json skipped", required.stderr)
 
+    def test_script_failure_records_the_ruby_error_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = pathlib.Path(directory)
+            fake = temp / "fake-ruby.py"
+            fake.write_text(
+                "#!%s\n"
+                "import sys\n"
+                "sys.stderr.write('differential.rb:42:in `run\\': engine panic (fatal)\\n'\n"
+                "                 '\\tfrom differential.rb:377:in `<main>`\\n')\n"
+                "sys.exit(1)\n" % sys.executable,
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            out = temp / "native.json"
+            completed = run_cli(
+                "native-lanes",
+                "--ruby",
+                str(fake),
+                "--out",
+                str(out),
+                "--gate",
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            document = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(document["status"], "skipped")
+        reason = document["extension"]["load_error"]
+        self.assertIn("ruby native lane differential failed (exit 1)", reason)
+        self.assertIn("differential.rb:42:in `run': engine panic (fatal)", reason)
+        self.assertNotIn("<main>", reason)
+        for lane in document["lanes"]:
+            if lane["lane"].startswith("kv-"):
+                self.assertEqual(lane["status"], "skipped")
+                self.assertEqual(lane["reason"], reason)
+
     def native_document(self, status="passing", lane_status="passing"):
         lanes = []
         for lane in ("kv-json", "kv-yaml", "kv-toml", "kv-hash"):

@@ -1940,8 +1940,8 @@ def run_native_lane_diff(
             ), "invalid-json"
         if isinstance(document, dict) and document.get("native_lane_diff_schema") == NATIVE_LANE_SCHEMA:
             return document, None
-    stderr = completed.stderr.strip().splitlines()
-    detail = stderr[-1] if stderr else "no output"
+    stderr = [line.strip() for line in completed.stderr.splitlines() if line.strip()]
+    detail = stderr[0] if stderr else "no output"
     return synthesize_native_skip(
         "ruby native lane differential failed (exit %d): %s"
         % (completed.returncode, detail)
