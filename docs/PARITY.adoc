@@ -118,7 +118,9 @@ A `lutaml-case-observation-v1` document describes one runtime's observations:
 * `runtime` (`ruby` or `rust`), `runtime_version`, `package`,
   `package_version`, optional normalized `platform`.
 * `source_revision` — the runtime's source revision when known. The promotion
-  gate compares it with the inventory baseline commit.
+  gate compares a live observation's revision with the inventory baseline
+  commit; oracle observations are identified by their `oracle-fixture`
+  provenance kind.
 * `provenance` — `kind` (`runner-replay`, `parity-report-adapter`, `supplied`,
   or `test-fixture`), optional `path` and `sha256`.
 * `cases` — one entry per observed case with `id`, `status`
