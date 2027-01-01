@@ -229,13 +229,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The pinned baseline locks yeptris 0.6.120 through moxml and
-          # lutaml-rs, while its generated YAML consumer crate template still
-          # declares yeptris = "=0.6.113". Generated consumers are created under
-          # the workspace target/ directory and inherit the workspace lock, and
-          # both yeptris packages declare links = "yeptris", so cargo refuses to
-          # resolve two copies. Align the consumer pin with the baseline lock;
-          # the code under test and Cargo.lock are unchanged.
+          # The pinned baseline's generated YAML consumer crate template
+          # declares yeptris = "=0.6.113", while the baseline Cargo.lock and
+          # its moxml dependency use yeptris 0.6.120. Consumers build with
+          # `cargo test --offline` against a fresh cargo cache holding only the
+          # crates downloaded by the locked baseline build, so the consumer
+          # cannot resolve =0.6.113; both yeptris packages also declare
+          # links = "yeptris", so two copies cannot coexist in one graph.
+          # Align the consumer pin with the baseline lock; the code under test
+          # and Cargo.lock are unchanged.
           python3 - <<'PY'
           from pathlib import Path
           path = Path(".lutaml-rs-parity/tests/support/parity.rs")
