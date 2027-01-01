@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/feature-coverage.schema.json",
+  "title": "LutaML feature coverage report v1",
+  "description": "Machine-readable coverage report mapping every pinned parity inventory row to named differential cases or an explicit boundary, with validation errors surfaced rather than hidden.",
+  "type": "object",
+  "required": [
+    "coverage_schema",
+    "schema_version",
+    "inventory",
+    "coverage_map",
+    "summary",
+    "features",
+    "cases",
+    "errors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "coverage_schema": { "const": "lutaml-feature-coverage-v1" },
+    "schema_version": { "const": 1 },
+    "inventory": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path",
+        "revision",
+        "sha256",
+        "feature_count",
+        "schema_version",
+        "baseline",
+        "pin_revision",
+        "pin_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": { "type": ["string", "null"] },
+        "path": { "type": ["string", "null"] },
+        "revision": { "type": ["string", "null"] },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "feature_count": { "type": "integer", "minimum": 0 },
+        "schema_version": { "type": "integer", "minimum": 1 },
+        "baseline": { "$ref": "#/$defs/string_map" },
+        "pin_revision": { "type": ["string", "null"] },
+        "pin_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "coverage_map": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "differential",
+        "boundary",
+        "by_boundary_kind",
+        "by_inventory_status",
+        "by_area",
+        "cases",
+        "tagged_cases",
+        "refusals",
+        "errors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "differential": { "type": "integer", "minimum": 0 },
+        "boundary": { "type": "integer", "minimum": 0 },
+        "by_boundary_kind": { "$ref": "#/$defs/count_map" },
+        "by_inventory_status": { "$ref": "#/$defs/count_map" },
+        "by_area": { "$ref": "#/$defs/count_map" },
+        "cases": { "type": "integer", "minimum": 0 },
+        "tagged_cases": { "type": "integer", "minimum": 0 },
+        "refusals": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "area",
+          "inventory_status",
+          "disposition",
+          "cases",
+          "boundary",
+          "tracking_issue"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "area": { "type": "string", "minLength": 1 },
+          "inventory_status": { "type": "string", "minLength": 1 },
+          "disposition": {
+            "enum": ["differential", "boundary", null]
+          },
+          "cases": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "boundary": {
+            "type": ["object", "null"],
+            "required": [
+              "kind",
+              "reason",
+              "owner_reference",
+              "refusal_reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": ["string", "null"] },
+              "reason": { "type": ["string", "null"] },
+              "owner_reference": { "type": ["string", "null"] },
+              "refusal_reason": { "type": ["string", "null"] }
+            }
+          },
+          "tracking_issue": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "package",
+          "format",
+          "comparison",
+          "feature_ids",
+          "fixture",
+          "bundle_fixture"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "package": { "type": "string", "minLength": 1 },
+          "format": { "type": ["string", "null"] },
+          "comparison": { "type": ["string", "null"] },
+          "feature_ids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "fixture": { "type": ["string", "null"] },
+          "bundle_fixture": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "string_map": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "count_map": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  }
+}

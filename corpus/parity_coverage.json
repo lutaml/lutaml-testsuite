@@ -1,0 +1,1314 @@
+{
+  "coverage_schema": "lutaml-feature-coverage-map-v1",
+  "schema_version": 1,
+  "inventory": {
+    "repository": "https://github.com/lutaml/lutaml-rs",
+    "path": "docs/parity/inventory.yaml",
+    "revision": "77beb101550e20078261226d99bfde8070b61fec",
+    "sha256": "sha256:b1033815928b087439a2357dd14b661b76e8e20a140aa6c4e53b6c5f11e32d2e",
+    "feature_count": 115,
+    "schema_version": 1,
+    "baseline": {
+      "ruby_commit": "e8da9859c01dfe0634dd925493380293795aa9e3",
+      "ruby_release": "v0.12.73",
+      "rust_main_commit": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "rust_crate_version": "0.1.11"
+    }
+  },
+  "packages": "corpus/parity_program/packages.json",
+  "notes": "Reviewed coverage map for all 115 lutaml-rs parity inventory rows. Differential rows list named parity-program cases whose upstream feature tags are validated by tools/parity_harness.py; boundary rows carry the owner-reviewed inventory scope and tracking issue, or the parity exporter refusal reason.",
+  "features": {
+    "adapters.engine-selection": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Explicit request-time engine selection in src/lanes/engine.rs maps Ruby adapter names (JSON standard/standard_json/multi_json/oj/yeptris; YAML standard/standard_yaml/yeptris; TOML teptris/tomlib/toml_rb; XML moxml/leptris/nokogiri/rexml; Hash standard/standard_hash) onto compiled lanes or host codecs, returns named Unavailable selections for Ruby-gem-only or uncompiled engines, and raises Ruby-shaped UnknownAdapterType errors for unknown names. Selection never reads environment variables or config files; Ruby adapter classes remain ruby-host-only.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/153"
+    },
+    "choice": {
+      "disposition": "differential",
+      "cases": [
+        "model-choices/BooleanMember-0",
+        "model-choices/BooleanMember-1",
+        "model-choices/BooleanMember-2",
+        "model-choices/BooleanMember-3",
+        "model-choices/Nested-0",
+        "model-choices/Nested-1",
+        "model-choices/Nested-2",
+        "model-choices/Nested-3",
+        "model-choices/Nested-4",
+        "model-choices/Nested-5",
+        "model-choices/NestedOptional-0",
+        "model-choices/NestedOptional-1",
+        "model-choices/NestedOptional-2",
+        "model-choices/NestedOptional-3",
+        "model-choices/NestedOptional-4",
+        "model-choices/OptionalCollection-0",
+        "model-choices/OptionalCollection-1",
+        "model-choices/OptionalCollection-2",
+        "model-choices/OptionalCollection-3",
+        "model-choices/OptionalCollection-4",
+        "model-choices/OptionalCollection-5",
+        "model-choices/OptionalCollection-6",
+        "model-choices/Parent-0",
+        "model-choices/Parent-1",
+        "model-choices/Parent-2",
+        "model-choices/Parent-3",
+        "model-choices/Plain-0",
+        "model-choices/Plain-1",
+        "model-choices/Plain-2",
+        "model-choices/Plain-3",
+        "model-choices/Plain-4",
+        "model-choices/Plain-5",
+        "model-choices/Plain-6",
+        "model-choices/Renderable-0",
+        "model-choices/Renderable-1",
+        "model-choices/Renderable-2",
+        "model-choices/Unbounded-0",
+        "model-choices/Unbounded-1",
+        "model-choices/Unbounded-2",
+        "model-choices/Unbounded-3",
+        "model-choices/Unbounded-4"
+      ]
+    },
+    "collections": {
+      "disposition": "differential",
+      "cases": [
+        "parity/sample-yaml",
+        "polymorphic-kennel/base",
+        "polymorphic-kennel/tagged",
+        "preservation/cardinality-invalid",
+        "preservation/cardinality-missing",
+        "preservation/cardinality-valid",
+        "preservation/state-absent",
+        "preservation/state-empty",
+        "preservation/state-explicit-default",
+        "preservation/state-null"
+      ]
+    },
+    "collections.sorting": {
+      "disposition": "differential",
+      "cases": [
+        "collection-sorting/descending-id"
+      ]
+    },
+    "consolidation": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Consolidation maps attach to Ruby Collection subclasses and use Ruby group models, gather rules and dispatch blocks; there is no portable LML declaration, and consolidation members refuse by clause model.consolidation.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/139"
+    },
+    "custom-adapters": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Portable Rust-side CustomAdapter trait bound to FormatKind::Custom registry declarations for parse and emit, alongside grammar lenses and codec/emitter contracts. Ruby runtime adapter-class registration and arbitrary Ruby format classes are ruby-host-only; an unbound custom declaration refuses with the inherited format.custom-adapter clause marker.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/153"
+    },
+    "custom-collections": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Custom collection classes whose behavior lives in Ruby methods require the Ruby host; keyed child-map/RootMap bespoke collection callbacks (Ruby collection classes and instance mappings) are classified ruby-host-only while the declarative child_mappings/root_mappings plan rows execute natively. Exporter refusal: ruby_executable — Portable declarations have collection bounds but no Ruby collection class.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/141",
+      "refusal_reason": "ruby_executable"
+    },
+    "custom-method": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Executable with:/method/callback bodies are Ruby methods; only declared custom hook names travel in the portable contract (serialization-hooks). Executable bodies refuse by name with model.custom-method.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/134"
+    },
+    "defaults": {
+      "disposition": "differential",
+      "cases": [
+        "parity/sample-defaults",
+        "preservation/state-absent",
+        "preservation/state-empty",
+        "preservation/state-explicit-default",
+        "preservation/state-null"
+      ]
+    },
+    "delegate": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Delegated attribute mappings read and write live Ruby host objects; the Ruby v2 exporter refuses the delegate option as unsupported_mapping and LML refuses the key with model.delegate.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/134"
+    },
+    "derived-attribute": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Derived method-backed attributes require Ruby host readers; LML refuses the key with model.derived-attribute.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/134"
+    },
+    "evolution": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Declarative evolution descriptors (wire_rename, wire_move, wire_merge over hash values, wire_drop), evolution chains and the PortableRuntime evolve/evolve_json path execute and match Ruby baseline cases without mutating the caller's document. Executable wire_merge with: blocks and detect_version blocks remain Ruby host code and refuse by name (evolution-executable).",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/135"
+    },
+    "evolution-executable": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "wire_merge with: blocks and detect_version blocks execute Ruby code; declare static wire steps instead.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/135"
+    },
+    "executable-default": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Proc, lambda and delegated attribute defaults execute Ruby code; the Ruby v2 exporter refuses them as lambda_default. Supply constants through DefaultBindings instead.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/134"
+    },
+    "format.hash": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-hash"
+      ]
+    },
+    "format.json": {
+      "disposition": "differential",
+      "cases": [
+        "core/core-json",
+        "core/core-json-invalid",
+        "core/core-json-portable-exact",
+        "parity/vase-json"
+      ]
+    },
+    "format.jsonl": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-jsonl"
+      ]
+    },
+    "format.jsonld": {
+      "disposition": "boundary",
+      "kind": "exporter-refusal",
+      "reason": "unsupported_format: LML v2 cannot declare JSON-LD contexts and linked-data mappings.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/150",
+      "refusal_reason": "unsupported_format"
+    },
+    "format.key-value": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-hash"
+      ]
+    },
+    "format.lml": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-lml"
+      ]
+    },
+    "format.rdf": {
+      "disposition": "boundary",
+      "kind": "exporter-refusal",
+      "reason": "unsupported_format: LML v2 cannot declare RDF graph and predicate mappings.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/151",
+      "refusal_reason": "unsupported_format"
+    },
+    "format.serialization-profile": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Rust-native named mapping profiles in src/portable/profiles.rs: declare/replace/remove/list/resolve per model and format, Ruby UnknownMappingError message, base-mapping isolation, root-only plan substitution keeping child base mappings, and XML profile plan compilation. Ruby LML v2 does not export named profiles; Ruby DSL declarations, runtime mapping objects and per-call selection on Ruby objects are ruby-host-only, and Hash profiles have no compiled plan slot.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/154"
+    },
+    "format.toml": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-toml"
+      ]
+    },
+    "format.turtle": {
+      "disposition": "boundary",
+      "kind": "exporter-refusal",
+      "reason": "unsupported_format: Turtle needs RDF graph and predicate mappings, which LML v2 cannot declare.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/151",
+      "refusal_reason": "unsupported_format"
+    },
+    "format.xml": {
+      "disposition": "differential",
+      "cases": [
+        "core/core-xml-bytes",
+        "core/core-xml-tree",
+        "parity/vase-xml",
+        "preservation/cdata-bytes",
+        "preservation/mixed-order-bytes",
+        "preservation/mixed-order-tree",
+        "preservation/namespace-bytes",
+        "preservation/namespace-tree",
+        "preservation/ordered-bytes",
+        "preservation/ordered-tree"
+      ]
+    },
+    "format.yaml": {
+      "disposition": "differential",
+      "cases": [
+        "parity/sample-yaml"
+      ]
+    },
+    "format.yamlld": {
+      "disposition": "boundary",
+      "kind": "exporter-refusal",
+      "reason": "unsupported_format: LML v2 cannot declare YAML-LD contexts and linked-data mappings.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/150",
+      "refusal_reason": "unsupported_format"
+    },
+    "format.yamls": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-yamls"
+      ]
+    },
+    "imperative-element-order": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Imperative element_order methods and ordered callbacks have no declarative form and refuse by clause model.imperative-element-order; declarative ordered_content (member __lml_content version 1) is the portable token representation and is validated separately under model.ordered-content.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/142"
+    },
+    "inheritance-merge": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Ruby class inheritance and mapping merge resolve before export: the Ruby v2 exporter flattens inherited attributes and rules into the child model declaration, which Rust validates, materializes, plans and emits (Ruby-matched fixture). Direct inherits/parent/mapping_merge declarations refuse by name with model.inheritance-merge; live Ruby class inheritance policies remain host-side.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/135"
+    },
+    "json.generator-options": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Implemented and Ruby-byte-verified in src/json_options.rs against Ruby json 3.2.0 through tests/fixtures/json_generator_options: pretty, indent, space, space_before, object_nl, array_nl, sort_keys, ascii_only, script_safe with escape_slash alias, allow_nan, allow_duplicate_key, as_json, buffer_initial_length, depth, max_nesting, strict and derived rfc8785. Remaining: calendar types in format.json, executable as_json/sort_keys Procs (ruby-host-only; truthy non-Proc as_json refuses with Ruby's TypeError message), allow_nan is a no-op on serde_json values and JSON parser allow_duplicate_key is open.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/155"
+    },
+    "library.native-bridge": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Ruby-side seam that converts models and mappings to the native plan wire and hydrates/emits through the bundled lutaml-rs extension; the engine itself is this crate's native lanes.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/98"
+    },
+    "library.path": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Rust ports the Ruby Path parser, condition AST and evaluator, globs/charsets/braces and deep wildcards, neutral and instance-graph resolution, the Path::Patch version-1 JSON wire with tagged values/compose/from_entries/apply, structural diffing over neutral values, and host delta-put exposure plus YAML/TOML delta rendering adapters. Ruby-host-only boundaries: ModelExtensions#at on Serializable and Lens/View imperative mutation over Ruby model classes.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/158"
+    },
+    "library.store": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Portable Rust Store subset implemented (docs/parity/store.adoc): protocol canonical digest, NDJSON journal, revision stamps, conditional operations, tombstones and generation epochs, journal replay; Integrity checksums/metadata/repair; Manifest enumeration; StorageKey; neutral-record ModelRegistry; predicates and chainable queries; Memory adapter, LRU cache and BasicStore. Explicit Ruby-host boundaries: filesystem/sqlite/database/package/HTTP transports, Source/Repository/Mirror, format serializer registry and compression.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/160"
+    },
+    "library.vcard": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Portable vCard 3.0/4.0 models (Card, Property, Name, Organization, Address) with from_vobject/to_vobject, structured fields, parameter preservation and scalar metadata, verified against the Ruby golden fixtures and card spec cases. The Ruby vCard classes themselves are host-side model definitions.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/152"
+    },
+    "library.vformat": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Portable VFormat content-line codec and document parser/serializer (RFC 6868 parameters, text/list escaping, structured fields, 75-octet folding, source-byte preservation, standalone properties) with Ruby-matched fixtures. The Ruby vformat do mapping DSL registers lml_export: false and remains host-side; shipped mappings are covered by typed vCard models.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/152"
+    },
+    "library.vobject": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Portable vObject parser/serializer (line unfolding, grouped properties, quoted parameters, nested components in document order, 75-octet folding, text escaping and Ruby-matching error messages) with Ruby-matched fixtures. The Ruby vobject do mapping DSL compiler remains host-side; shipped vCard mappings are typed Rust models.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/152"
+    },
+    "liquid": {
+      "disposition": "boundary",
+      "kind": "exporter-refusal",
+      "reason": "unsupported_format: LML bundles do not describe Liquid templates.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/138",
+      "refusal_reason": "unsupported_format"
+    },
+    "namespace": {
+      "disposition": "differential",
+      "cases": [
+        "register-resolution/namespace-one-xml",
+        "register-resolution/namespace-two-xml"
+      ]
+    },
+    "namespace.ruby-binding": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Live namespace binding objects require the Ruby classes and registry.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/140"
+    },
+    "organization": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Collection organization metadata names a Ruby Collection class attribute and group class; it requires Rails collection classes and refuses by clause model.organization.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/139"
+    },
+    "polymorphism": {
+      "disposition": "differential",
+      "cases": [
+        "polymorphic-kennel/base",
+        "polymorphic-kennel/tagged"
+      ]
+    },
+    "register": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/imported-context",
+        "register-resolution/register-one-json",
+        "register-resolution/register-two-json"
+      ]
+    },
+    "register.runtime": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Dynamic registration mutates Ruby's live type registry and requires the Ruby host.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/140"
+    },
+    "render-default": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/state-absent",
+        "preservation/state-empty"
+      ]
+    },
+    "render-empty": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/state-absent",
+        "preservation/state-empty",
+        "preservation/state-explicit-default",
+        "preservation/state-null"
+      ]
+    },
+    "render-nil": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/state-absent",
+        "preservation/state-empty",
+        "preservation/state-explicit-default",
+        "preservation/state-null"
+      ]
+    },
+    "restriction.fraction-digits": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/digits-fraction-invalid",
+        "builtin-parity/ordered-digits-valid"
+      ]
+    },
+    "restriction.length": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/string-facets-json-text",
+        "builtin-parity/string-facets-length-invalid",
+        "builtin-parity/string-facets-valid"
+      ]
+    },
+    "restriction.max-exclusive": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/ordered-digits-valid",
+        "builtin-parity/ordered-max-exclusive-invalid",
+        "builtin-parity/temporal-max-exclusive-invalid",
+        "builtin-parity/temporal-moment-max-exclusive-invalid",
+        "builtin-parity/temporal-ordered-valid"
+      ]
+    },
+    "restriction.max-inclusive": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/ordered-digits-valid",
+        "builtin-parity/ordered-max-inclusive-invalid",
+        "builtin-parity/temporal-max-inclusive-invalid",
+        "builtin-parity/temporal-ordered-valid"
+      ]
+    },
+    "restriction.max-length": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/string-facets-max-length-invalid",
+        "builtin-parity/string-facets-valid"
+      ]
+    },
+    "restriction.min-exclusive": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/ordered-digits-valid",
+        "builtin-parity/ordered-min-exclusive-invalid",
+        "builtin-parity/temporal-min-exclusive-invalid",
+        "builtin-parity/temporal-ordered-valid"
+      ]
+    },
+    "restriction.min-inclusive": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/ordered-digits-valid",
+        "builtin-parity/ordered-min-inclusive-invalid",
+        "builtin-parity/ordered-positive-domain-invalid",
+        "builtin-parity/temporal-min-inclusive-invalid",
+        "builtin-parity/temporal-moment-min-offset-valid",
+        "builtin-parity/temporal-ordered-valid"
+      ]
+    },
+    "restriction.min-length": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/string-facets-min-length-invalid",
+        "builtin-parity/string-facets-valid"
+      ]
+    },
+    "restriction.pattern": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/string-facets-enumeration-invalid",
+        "builtin-parity/string-facets-pattern-invalid",
+        "builtin-parity/string-facets-valid"
+      ]
+    },
+    "restriction.total-digits": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/digits-total-invalid",
+        "builtin-parity/digits-zero-count-valid",
+        "builtin-parity/ordered-digits-valid"
+      ]
+    },
+    "restriction.white-space": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/string-facets-valid",
+        "builtin-parity/string-facets-white-space-collapse"
+      ]
+    },
+    "sequence": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "XML sequence/choice compositor declarations validate and lower into ordered XML plan rows, and XML projection preserves sequence groups and nested choice bounds. Ruby Sequence positional order validation (IncorrectSequenceError) on hydrated XML remains open.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/130"
+    },
+    "serialization-hooks": {
+      "disposition": "boundary",
+      "kind": "exporter-refusal",
+      "reason": "executable_mapping: Person's YAML lastName calls Ruby methods.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/133",
+      "refusal_reason": "executable_mapping"
+    },
+    "transforms": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "ValueTransformer classes, hash-proc transforms and symbol-method transforms are executable Ruby code; Ruby's v2 exporter refuses transform declarations by name (unsupported_mapping), so no declarative transform exists to port. Named serialization hooks (serialization-hooks) are the portable seam; declaration and rule transform keys refuse with model.value-transformer.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/132"
+    },
+    "transforms.ruby-proc": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Transform logic lives in a Ruby proc.",
+      "owner_reference": "None (permanent Ruby host exclusion)"
+    },
+    "type-substitution": {
+      "disposition": "differential",
+      "cases": [
+        "type-substitution/substitution-json"
+      ]
+    },
+    "type.base64-binary": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/base64_binary-a-json",
+        "builtin-scalars/base64_binary-a-xml",
+        "builtin-scalars/base64_binary-aa-json",
+        "builtin-scalars/base64_binary-aa-xml",
+        "builtin-scalars/base64_binary-aaa-json",
+        "builtin-scalars/base64_binary-aaa-xml",
+        "builtin-scalars/base64_binary-abc-json",
+        "builtin-scalars/base64_binary-abc-xml",
+        "builtin-scalars/base64_binary-agk-json",
+        "builtin-scalars/base64_binary-agk-xml",
+        "builtin-scalars/base64_binary-empty-json",
+        "builtin-scalars/base64_binary-empty-xml",
+        "builtin-scalars/base64_binary-sgvsbg8-1-json",
+        "builtin-scalars/base64_binary-sgvsbg8-1-xml",
+        "builtin-scalars/base64_binary-sgvsbg8-json",
+        "builtin-scalars/base64_binary-sgvsbg8-xml",
+        "builtin-scalars/base64_binary-sgvsbg8gv29ybgq-json",
+        "builtin-scalars/base64_binary-sgvsbg8gv29ybgq-xml",
+        "builtin-scalars/base64_binary-vgvzdcbeyxrh-json",
+        "builtin-scalars/base64_binary-vgvzdcbeyxrh-xml"
+      ]
+    },
+    "type.boolean": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "core/core-json",
+        "core/core-json-portable-exact",
+        "core/core-xml-bytes",
+        "core/core-xml-tree",
+        "parity/person-scalars-json",
+        "preservation/typed-enum-invalid",
+        "preservation/typed-enum-valid"
+      ]
+    },
+    "type.date": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/date-2019-06-15-05-30-json",
+        "builtin-scalars/date-2019-06-15-05-30-xml",
+        "builtin-scalars/date-2019-09-28z-json",
+        "builtin-scalars/date-2019-09-28z-xml",
+        "builtin-scalars/date-2019-12-02-05-00-json",
+        "builtin-scalars/date-2019-12-02-05-00-xml",
+        "builtin-scalars/date-2019-12-02-08-00-json",
+        "builtin-scalars/date-2019-12-02-08-00-xml",
+        "builtin-scalars/date-2024-01-01-23-59-json",
+        "builtin-scalars/date-2024-01-01-23-59-xml",
+        "builtin-scalars/date-2024-01-01-24-00-json",
+        "builtin-scalars/date-2024-01-01-24-00-xml",
+        "builtin-scalars/date-2024-01-01-24-60-json",
+        "builtin-scalars/date-2024-01-01-24-60-xml",
+        "builtin-scalars/date-2024-01-01-json",
+        "builtin-scalars/date-2024-01-01-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00-123456-08-00-json",
+        "builtin-scalars/date-2024-01-01t12-00-00-123456-08-00-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00-123z-json",
+        "builtin-scalars/date-2024-01-01t12-00-00-123z-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00-24-00-json",
+        "builtin-scalars/date-2024-01-01t12-00-00-24-00-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00-json",
+        "builtin-scalars/date-2024-01-01t12-00-00-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00z-1-json",
+        "builtin-scalars/date-2024-01-01t12-00-00z-1-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00z-2-json",
+        "builtin-scalars/date-2024-01-01t12-00-00z-2-xml",
+        "builtin-scalars/date-2024-01-01t12-00-00z-json",
+        "builtin-scalars/date-2024-01-01t12-00-00z-xml",
+        "builtin-scalars/date-2024-01-01z-json",
+        "builtin-scalars/date-2024-01-01z-xml",
+        "builtin-scalars/date-2024-02-29-json",
+        "builtin-scalars/date-2024-02-29-xml",
+        "builtin-scalars/date-2024-12-31-json",
+        "builtin-scalars/date-2024-12-31-xml",
+        "parity/person-scalars-json"
+      ]
+    },
+    "type.date-time": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/date_time-2024-01-01-08-00-json",
+        "builtin-scalars/date_time-2024-01-01-08-00-xml",
+        "builtin-scalars/date_time-2024-01-01-12-00-00-json",
+        "builtin-scalars/date_time-2024-01-01-12-00-00-xml",
+        "builtin-scalars/date_time-2024-01-01-json",
+        "builtin-scalars/date_time-2024-01-01-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-000z-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-000z-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-05-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-05-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-05-30-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-05-30-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-08-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-08-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-1234-08-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-1234-08-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-123456-08-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-123456-08-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-1234567-08-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-1234567-08-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-23-59-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-23-59-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-24-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-24-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-5-08-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-5-08-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00z-1-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00z-1-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00z-2-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00z-2-xml",
+        "builtin-scalars/date_time-2024-01-01t12-00-00z-json",
+        "builtin-scalars/date_time-2024-01-01t12-00-00z-xml",
+        "parity/person-scalars-json"
+      ]
+    },
+    "type.date-time-with-timezone": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/date_time_with_timezone-2024-01-01-json",
+        "builtin-scalars/date_time_with_timezone-2024-01-01-xml",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-05-00-json",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-05-00-xml",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-08-00-json",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-08-00-xml",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-500-08-00-json",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-500-08-00-xml",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-json",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00-xml",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00z-json",
+        "builtin-scalars/date_time_with_timezone-2024-01-01t12-00-00z-xml"
+      ]
+    },
+    "type.date-with-timezone": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/date_with_timezone-2019-09-28-json",
+        "builtin-scalars/date_with_timezone-2019-09-28-xml",
+        "builtin-scalars/date_with_timezone-2019-09-28z-json",
+        "builtin-scalars/date_with_timezone-2019-09-28z-xml",
+        "builtin-scalars/date_with_timezone-2019-12-02-08-00-json",
+        "builtin-scalars/date_with_timezone-2019-12-02-08-00-xml",
+        "builtin-scalars/date_with_timezone-2024-01-01-05-30-json",
+        "builtin-scalars/date_with_timezone-2024-01-01-05-30-xml",
+        "builtin-scalars/date_with_timezone-2024-01-01-24-00-json",
+        "builtin-scalars/date_with_timezone-2024-01-01-24-00-xml",
+        "builtin-scalars/date_with_timezone-2024-01-01t12-00-00-500-08-00-json",
+        "builtin-scalars/date_with_timezone-2024-01-01t12-00-00-500-08-00-xml",
+        "builtin-scalars/date_with_timezone-2024-01-01t12-00-00-json",
+        "builtin-scalars/date_with_timezone-2024-01-01t12-00-00-xml",
+        "builtin-scalars/date_with_timezone-2024-01-01t12-00-00z-json",
+        "builtin-scalars/date_with_timezone-2024-01-01t12-00-00z-xml"
+      ]
+    },
+    "type.day-time-duration": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/day_time_duration-p1-5d-json",
+        "builtin-scalars/day_time_duration-p1-5d-xml",
+        "builtin-scalars/day_time_duration-p1d-json",
+        "builtin-scalars/day_time_duration-p1d-xml",
+        "builtin-scalars/day_time_duration-p1dt-json",
+        "builtin-scalars/day_time_duration-p1dt-xml",
+        "builtin-scalars/day_time_duration-p1dt12h45m-json",
+        "builtin-scalars/day_time_duration-p1dt12h45m-xml",
+        "builtin-scalars/day_time_duration-p1dt2h-1-json",
+        "builtin-scalars/day_time_duration-p1dt2h-1-xml",
+        "builtin-scalars/day_time_duration-p1dt2h-json",
+        "builtin-scalars/day_time_duration-p1dt2h-xml",
+        "builtin-scalars/day_time_duration-p1y-json",
+        "builtin-scalars/day_time_duration-p1y-xml",
+        "builtin-scalars/day_time_duration-p3d-json",
+        "builtin-scalars/day_time_duration-p3d-xml",
+        "builtin-scalars/day_time_duration-pt-json",
+        "builtin-scalars/day_time_duration-pt-xml",
+        "builtin-scalars/day_time_duration-pt0s-json",
+        "builtin-scalars/day_time_duration-pt0s-xml",
+        "builtin-scalars/day_time_duration-pt1-5h-json",
+        "builtin-scalars/day_time_duration-pt1-5h-xml",
+        "builtin-scalars/day_time_duration-pt2m30-5s-json",
+        "builtin-scalars/day_time_duration-pt2m30-5s-xml",
+        "builtin-scalars/day_time_duration-pt4h5m6-5s-json",
+        "builtin-scalars/day_time_duration-pt4h5m6-5s-xml",
+        "builtin-scalars/day_time_duration-pt5s-json",
+        "builtin-scalars/day_time_duration-pt5s-xml"
+      ]
+    },
+    "type.decimal": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/numeric-native-float-decimal",
+        "builtin-parity/numeric-native-nil-casts",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "parity/sample-yaml"
+      ]
+    },
+    "type.duration": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/duration-bogus-json",
+        "builtin-scalars/duration-bogus-xml",
+        "builtin-scalars/duration-p-json",
+        "builtin-scalars/duration-p-xml",
+        "builtin-scalars/duration-p0d-json",
+        "builtin-scalars/duration-p0d-xml",
+        "builtin-scalars/duration-p1-5d-json",
+        "builtin-scalars/duration-p1-5d-xml",
+        "builtin-scalars/duration-p1y-json",
+        "builtin-scalars/duration-p1y-xml",
+        "builtin-scalars/duration-p1y2m3d-json",
+        "builtin-scalars/duration-p1y2m3d-xml",
+        "builtin-scalars/duration-p1y2m3dt4h5m6s-json",
+        "builtin-scalars/duration-p1y2m3dt4h5m6s-xml",
+        "builtin-scalars/duration-pt-json",
+        "builtin-scalars/duration-pt-xml",
+        "builtin-scalars/duration-pt0-5s-json",
+        "builtin-scalars/duration-pt0-5s-xml",
+        "builtin-scalars/duration-pt1h-json",
+        "builtin-scalars/duration-pt1h-xml",
+        "builtin-scalars/duration-pt4h5m6s-json",
+        "builtin-scalars/duration-pt4h5m6s-xml"
+      ]
+    },
+    "type.email-address": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/email_address-a-b-1-json",
+        "builtin-scalars/email_address-a-b-1-xml",
+        "builtin-scalars/email_address-a-b-c-json",
+        "builtin-scalars/email_address-a-b-c-xml",
+        "builtin-scalars/email_address-a-b-json",
+        "builtin-scalars/email_address-a-b-xml",
+        "builtin-scalars/email_address-mailbox-example-com-json",
+        "builtin-scalars/email_address-mailbox-example-com-xml",
+        "builtin-scalars/email_address-user-example-com-json",
+        "builtin-scalars/email_address-user-example-com-xml"
+      ]
+    },
+    "type.float": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/numeric-native-float-decimal",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "parity/vase-json"
+      ]
+    },
+    "type.g-day": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/g_day-00-json",
+        "builtin-scalars/g_day-00-xml",
+        "builtin-scalars/g_day-01-json",
+        "builtin-scalars/g_day-01-xml",
+        "builtin-scalars/g_day-24-05-30-json",
+        "builtin-scalars/g_day-24-05-30-xml",
+        "builtin-scalars/g_day-24-1-json",
+        "builtin-scalars/g_day-24-1-xml",
+        "builtin-scalars/g_day-24-json",
+        "builtin-scalars/g_day-24-xml",
+        "builtin-scalars/g_day-24z-json",
+        "builtin-scalars/g_day-24z-xml",
+        "builtin-scalars/g_day-32-json",
+        "builtin-scalars/g_day-32-xml"
+      ]
+    },
+    "type.g-month": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/g_month-00-json",
+        "builtin-scalars/g_month-00-xml",
+        "builtin-scalars/g_month-11-05-30-json",
+        "builtin-scalars/g_month-11-05-30-xml",
+        "builtin-scalars/g_month-11-json",
+        "builtin-scalars/g_month-11-xml",
+        "builtin-scalars/g_month-11z-json",
+        "builtin-scalars/g_month-11z-xml",
+        "builtin-scalars/g_month-13-json",
+        "builtin-scalars/g_month-13-xml"
+      ]
+    },
+    "type.g-month-day": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/g_month_day-02-29-json",
+        "builtin-scalars/g_month_day-02-29-xml",
+        "builtin-scalars/g_month_day-02-30-json",
+        "builtin-scalars/g_month_day-02-30-xml",
+        "builtin-scalars/g_month_day-11-24-05-30-json",
+        "builtin-scalars/g_month_day-11-24-05-30-xml",
+        "builtin-scalars/g_month_day-11-24-json",
+        "builtin-scalars/g_month_day-11-24-xml",
+        "builtin-scalars/g_month_day-11-24z-json",
+        "builtin-scalars/g_month_day-11-24z-xml",
+        "builtin-scalars/g_month_day-11-32-json",
+        "builtin-scalars/g_month_day-11-32-xml",
+        "builtin-scalars/g_month_day-13-01-json",
+        "builtin-scalars/g_month_day-13-01-xml"
+      ]
+    },
+    "type.g-year": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/g_year-0942-json",
+        "builtin-scalars/g_year-0942-xml",
+        "builtin-scalars/g_year-2026-05-30-json",
+        "builtin-scalars/g_year-2026-05-30-xml",
+        "builtin-scalars/g_year-2026-25-00-json",
+        "builtin-scalars/g_year-2026-25-00-xml",
+        "builtin-scalars/g_year-2026z-json",
+        "builtin-scalars/g_year-2026z-xml"
+      ]
+    },
+    "type.g-year-month": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/g_year_month-0942-01z-json",
+        "builtin-scalars/g_year_month-0942-01z-xml",
+        "builtin-scalars/g_year_month-2026-00-json",
+        "builtin-scalars/g_year_month-2026-00-xml",
+        "builtin-scalars/g_year_month-2026-11-05-30-json",
+        "builtin-scalars/g_year_month-2026-11-05-30-xml",
+        "builtin-scalars/g_year_month-2026-11-1-json",
+        "builtin-scalars/g_year_month-2026-11-1-xml",
+        "builtin-scalars/g_year_month-2026-11-json",
+        "builtin-scalars/g_year_month-2026-11-xml",
+        "builtin-scalars/g_year_month-2026-13-json",
+        "builtin-scalars/g_year_month-2026-13-xml",
+        "builtin-scalars/g_year_month-26-11-json",
+        "builtin-scalars/g_year_month-26-11-xml"
+      ]
+    },
+    "type.hash": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-hash-array-invalid",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "parity/sample-yaml"
+      ]
+    },
+    "type.hex-binary": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/hex_binary-000102ff-json",
+        "builtin-scalars/hex_binary-000102ff-xml",
+        "builtin-scalars/hex_binary-0aff-json",
+        "builtin-scalars/hex_binary-0aff-xml",
+        "builtin-scalars/hex_binary-48656c6c6f-1-json",
+        "builtin-scalars/hex_binary-48656c6c6f-1-xml",
+        "builtin-scalars/hex_binary-48656c6c6f-json",
+        "builtin-scalars/hex_binary-48656c6c6f-xml",
+        "builtin-scalars/hex_binary-abc-json",
+        "builtin-scalars/hex_binary-abc-xml",
+        "builtin-scalars/hex_binary-zz-json",
+        "builtin-scalars/hex_binary-zz-xml"
+      ]
+    },
+    "type.hostname": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-hostname-outer-space-invalid",
+        "builtin-parity/scalars-json-text-resolution",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "builtin-parity/scalars-unicode-token-hostname"
+      ]
+    },
+    "type.id-refs": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-list-mixed-whitespace",
+        "builtin-parity/scalars-list-whitespace",
+        "builtin-parity/scalars-native-coercion"
+      ]
+    },
+    "type.integer": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/numeric-native-integer-casts",
+        "builtin-parity/numeric-native-integer-domain-invalid",
+        "builtin-parity/numeric-native-nil-casts",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "core/core-json",
+        "core/core-json-portable-exact",
+        "core/core-xml-bytes",
+        "core/core-xml-tree",
+        "parity/sample-yaml",
+        "preservation/typed-enum-invalid",
+        "preservation/typed-enum-valid"
+      ]
+    },
+    "type.ip-v4-address": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/ip_v4_address-0-0-0-0-json",
+        "builtin-scalars/ip_v4_address-0-0-0-0-xml",
+        "builtin-scalars/ip_v4_address-01-2-3-4-json",
+        "builtin-scalars/ip_v4_address-01-2-3-4-xml",
+        "builtin-scalars/ip_v4_address-127-0-0-1-json",
+        "builtin-scalars/ip_v4_address-127-0-0-1-xml",
+        "builtin-scalars/ip_v4_address-192-168-0-1-5-json",
+        "builtin-scalars/ip_v4_address-192-168-0-1-5-xml",
+        "builtin-scalars/ip_v4_address-192-168-0-1-json",
+        "builtin-scalars/ip_v4_address-192-168-0-1-xml",
+        "builtin-scalars/ip_v4_address-192-168-0-json",
+        "builtin-scalars/ip_v4_address-192-168-0-xml",
+        "builtin-scalars/ip_v4_address-255-255-255-255-json",
+        "builtin-scalars/ip_v4_address-255-255-255-255-xml",
+        "builtin-scalars/ip_v4_address-256-0-0-1-json",
+        "builtin-scalars/ip_v4_address-256-0-0-1-xml",
+        "builtin-scalars/ip_v4_address-example-com-json",
+        "builtin-scalars/ip_v4_address-example-com-xml"
+      ]
+    },
+    "type.ip-v6-address": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/ip_v6_address-1-2-3-4-192-0-2-1-json",
+        "builtin-scalars/ip_v6_address-1-2-3-4-192-0-2-1-xml",
+        "builtin-scalars/ip_v6_address-1-json",
+        "builtin-scalars/ip_v6_address-1-xml",
+        "builtin-scalars/ip_v6_address-2001-db8-0-0-0-0-2-1-json",
+        "builtin-scalars/ip_v6_address-2001-db8-0-0-0-0-2-1-xml",
+        "builtin-scalars/ip_v6_address-2001-db8-192-0-2-1-json",
+        "builtin-scalars/ip_v6_address-2001-db8-192-0-2-1-xml",
+        "builtin-scalars/ip_v6_address-2001-db8-2-1-json",
+        "builtin-scalars/ip_v6_address-2001-db8-2-1-xml",
+        "builtin-scalars/ip_v6_address-empty-json",
+        "builtin-scalars/ip_v6_address-empty-xml",
+        "builtin-scalars/ip_v6_address-fe80-1-eth0-1-json",
+        "builtin-scalars/ip_v6_address-fe80-1-eth0-1-xml",
+        "builtin-scalars/ip_v6_address-fe80-1-eth0-2-json",
+        "builtin-scalars/ip_v6_address-fe80-1-eth0-2-xml",
+        "builtin-scalars/ip_v6_address-fe80-1-eth0-json",
+        "builtin-scalars/ip_v6_address-fe80-1-eth0-xml",
+        "builtin-scalars/ip_v6_address-fe80-eth0-1-json",
+        "builtin-scalars/ip_v6_address-fe80-eth0-1-xml",
+        "builtin-scalars/ip_v6_address-fe80-eth0-json",
+        "builtin-scalars/ip_v6_address-fe80-eth0-xml",
+        "builtin-scalars/ip_v6_address-ffff-192-168-0-1-json",
+        "builtin-scalars/ip_v6_address-ffff-192-168-0-1-xml"
+      ]
+    },
+    "type.metaschema-pattern": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-hostname-outer-space-invalid",
+        "builtin-parity/scalars-json-text-resolution",
+        "builtin-parity/scalars-token-combining-invalid",
+        "builtin-parity/scalars-token-leading-digit-invalid",
+        "builtin-parity/scalars-unicode-token-hostname"
+      ]
+    },
+    "type.nm-tokens": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-list-mixed-whitespace",
+        "builtin-parity/scalars-list-whitespace",
+        "builtin-parity/scalars-native-coercion"
+      ]
+    },
+    "type.non-negative-integer": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/numeric-native-integer-casts",
+        "builtin-parity/numeric-native-integer-domain-invalid",
+        "builtin-parity/scalars-native-coercion"
+      ]
+    },
+    "type.positive-integer": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/numeric-native-integer-casts",
+        "builtin-parity/numeric-native-integer-domain-invalid",
+        "builtin-parity/ordered-positive-domain-invalid",
+        "builtin-parity/scalars-native-coercion"
+      ]
+    },
+    "type.qname": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/qname-1bad-json",
+        "builtin-scalars/qname-1bad-xml",
+        "builtin-scalars/qname-a-b-c-json",
+        "builtin-scalars/qname-a-b-c-xml",
+        "builtin-scalars/qname-local-json",
+        "builtin-scalars/qname-local-xml",
+        "builtin-scalars/qname-my-prefix-localname-json",
+        "builtin-scalars/qname-my-prefix-localname-xml",
+        "builtin-scalars/qname-ns1-element123-json",
+        "builtin-scalars/qname-ns1-element123-xml",
+        "builtin-scalars/qname-p-local-json",
+        "builtin-scalars/qname-p-local-xml",
+        "builtin-scalars/qname-xs-string-json",
+        "builtin-scalars/qname-xs-string-xml"
+      ]
+    },
+    "type.reference": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Ruby Type::Reference resolves model instances through Lutaml::Model::Store and carries `ref: [model, key]` attribute metadata. LML v2 has no declarative reference attribute (the portable materializer refuses attribute-level reference), and the Rust contract exposes reference targets only as string key passthrough. Store registration/resolution is a Ruby host mechanism tracked by library.store; no portable reference declaration exists.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/125"
+    },
+    "type.string": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-json-text-resolution",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks",
+        "builtin-parity/scalars-unicode-token-hostname",
+        "core/core-json",
+        "core/core-json-portable-exact",
+        "core/core-xml-bytes",
+        "core/core-xml-tree",
+        "parity/vase-json"
+      ]
+    },
+    "type.symbol": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-native-fallbacks"
+      ]
+    },
+    "type.time": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/time-2024-01-01-12-00-00z-json",
+        "builtin-scalars/time-2024-01-01-12-00-00z-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-00-00-1-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-00-00-1-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-00-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-00-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-05-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-05-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-05-30-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-05-30-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-08-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-08-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-123-00-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-123-00-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-1234-08-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-1234-08-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-123456-08-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-123456-08-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-123z-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-123z-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-500-08-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-500-08-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-500z-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-500z-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-5z-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-5z-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00-json",
+        "builtin-scalars/time-2024-01-01t12-00-00-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00z-1-json",
+        "builtin-scalars/time-2024-01-01t12-00-00z-1-xml",
+        "builtin-scalars/time-2024-01-01t12-00-00z-json",
+        "builtin-scalars/time-2024-01-01t12-00-00z-xml"
+      ]
+    },
+    "type.time-without-date": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/time_without_date-07-00-00-json",
+        "builtin-scalars/time_without_date-07-00-00-xml",
+        "builtin-scalars/time_without_date-09-05-03-05-30-json",
+        "builtin-scalars/time_without_date-09-05-03-05-30-xml",
+        "builtin-scalars/time_without_date-09-05-03-json",
+        "builtin-scalars/time_without_date-09-05-03-xml",
+        "builtin-scalars/time_without_date-12-00-60-5-json",
+        "builtin-scalars/time_without_date-12-00-60-5-xml",
+        "builtin-scalars/time_without_date-12-00-60-json",
+        "builtin-scalars/time_without_date-12-00-60-xml",
+        "builtin-scalars/time_without_date-12-34-56-789-json",
+        "builtin-scalars/time_without_date-12-34-56-789-xml",
+        "builtin-scalars/time_without_date-13-45-30-500-json",
+        "builtin-scalars/time_without_date-13-45-30-500-xml",
+        "builtin-scalars/time_without_date-2024-01-01t13-45-30z-json",
+        "builtin-scalars/time_without_date-2024-01-01t13-45-30z-xml",
+        "builtin-scalars/time_without_date-2024-01-01t24-00-00-json",
+        "builtin-scalars/time_without_date-2024-01-01t24-00-00-xml",
+        "builtin-scalars/time_without_date-23-59-59-json",
+        "builtin-scalars/time_without_date-23-59-59-xml",
+        "parity/person-scalars-json"
+      ]
+    },
+    "type.token": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/scalars-json-text-resolution",
+        "builtin-parity/scalars-native-coercion",
+        "builtin-parity/scalars-token-combining-invalid",
+        "builtin-parity/scalars-token-leading-digit-invalid",
+        "builtin-parity/scalars-unicode-token-hostname"
+      ]
+    },
+    "type.uninitialized-class-guard": {
+      "disposition": "boundary",
+      "kind": "ruby-host-only",
+      "reason": "Ruby class allocation guard, not a portable value type.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/98"
+    },
+    "type.uri": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/uri-file-path-to-file-xml-json",
+        "builtin-scalars/uri-file-path-to-file-xml-xml",
+        "builtin-scalars/uri-ftp-ftp-example-com-file-txt-json",
+        "builtin-scalars/uri-ftp-ftp-example-com-file-txt-xml",
+        "builtin-scalars/uri-http-exa-mple-com-json",
+        "builtin-scalars/uri-http-exa-mple-com-xml",
+        "builtin-scalars/uri-http-example-com-json",
+        "builtin-scalars/uri-http-example-com-path-with-spaces-json",
+        "builtin-scalars/uri-http-example-com-path-with-spaces-xml",
+        "builtin-scalars/uri-http-example-com-xml",
+        "builtin-scalars/uri-http-invalid-json",
+        "builtin-scalars/uri-http-invalid-xml",
+        "builtin-scalars/uri-https-example-com-path-20with-20spaces-json",
+        "builtin-scalars/uri-https-example-com-path-20with-20spaces-xml",
+        "builtin-scalars/uri-https-example-com-path-json",
+        "builtin-scalars/uri-https-example-com-path-param-value-other-json",
+        "builtin-scalars/uri-https-example-com-path-param-value-other-xml",
+        "builtin-scalars/uri-https-example-com-path-section-json",
+        "builtin-scalars/uri-https-example-com-path-section-xml",
+        "builtin-scalars/uri-https-example-com-path-xml",
+        "builtin-scalars/uri-mailto-user-example-com-json",
+        "builtin-scalars/uri-mailto-user-example-com-xml",
+        "builtin-scalars/uri-relative-path-json",
+        "builtin-scalars/uri-relative-path-xml",
+        "builtin-scalars/uri-urn-isbn-0451450523-json",
+        "builtin-scalars/uri-urn-isbn-0451450523-xml"
+      ]
+    },
+    "type.uri-reference": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/uri_reference-a-b-c-json",
+        "builtin-scalars/uri_reference-a-b-c-xml",
+        "builtin-scalars/uri_reference-a-b-json",
+        "builtin-scalars/uri_reference-a-b-xml",
+        "builtin-scalars/uri_reference-frag-json",
+        "builtin-scalars/uri_reference-frag-xml",
+        "builtin-scalars/uri_reference-https-example-com-x-json",
+        "builtin-scalars/uri_reference-https-example-com-x-xml",
+        "builtin-scalars/uri_reference-relative-path-json",
+        "builtin-scalars/uri_reference-relative-path-xml"
+      ]
+    },
+    "type.uuid": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/uuid-123e4567-e89b-42d3-a456-426614174000-json",
+        "builtin-scalars/uuid-123e4567-e89b-42d3-a456-426614174000-xml",
+        "builtin-scalars/uuid-5c0da4c0-6d4d-5e21-b0cd-3a5f9b1c9d01-json",
+        "builtin-scalars/uuid-5c0da4c0-6d4d-5e21-b0cd-3a5f9b1c9d01-xml",
+        "builtin-scalars/uuid-a3bb189e-8bf9-4888-9912-ace4e6543002-json",
+        "builtin-scalars/uuid-a3bb189e-8bf9-4888-9912-ace4e6543002-xml"
+      ]
+    },
+    "type.value": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-parity/digits-fraction-invalid",
+        "builtin-parity/digits-total-invalid",
+        "builtin-parity/digits-zero-count-valid",
+        "builtin-parity/ordered-digits-valid",
+        "builtin-parity/ordered-max-exclusive-invalid",
+        "builtin-parity/ordered-max-inclusive-invalid",
+        "builtin-parity/ordered-min-exclusive-invalid",
+        "builtin-parity/ordered-min-inclusive-invalid",
+        "builtin-parity/ordered-positive-domain-invalid",
+        "builtin-parity/string-facets-enumeration-invalid",
+        "builtin-parity/string-facets-json-text",
+        "builtin-parity/string-facets-length-invalid",
+        "builtin-parity/string-facets-max-length-invalid",
+        "builtin-parity/string-facets-min-length-invalid",
+        "builtin-parity/string-facets-pattern-invalid",
+        "builtin-parity/string-facets-valid",
+        "builtin-parity/string-facets-white-space-collapse",
+        "builtin-parity/temporal-max-exclusive-invalid",
+        "builtin-parity/temporal-max-inclusive-invalid",
+        "builtin-parity/temporal-min-exclusive-invalid",
+        "builtin-parity/temporal-min-inclusive-invalid",
+        "builtin-parity/temporal-moment-max-exclusive-invalid",
+        "builtin-parity/temporal-moment-min-offset-valid",
+        "builtin-parity/temporal-ordered-valid"
+      ]
+    },
+    "type.year-month-duration": {
+      "disposition": "differential",
+      "cases": [
+        "builtin-scalars/year_month_duration-p10m-json",
+        "builtin-scalars/year_month_duration-p10m-xml",
+        "builtin-scalars/year_month_duration-p1d-json",
+        "builtin-scalars/year_month_duration-p1d-xml",
+        "builtin-scalars/year_month_duration-p1y-json",
+        "builtin-scalars/year_month_duration-p1y-xml",
+        "builtin-scalars/year_month_duration-p1y2m-json",
+        "builtin-scalars/year_month_duration-p1y2m-xml",
+        "builtin-scalars/year_month_duration-p1y2m3y-json",
+        "builtin-scalars/year_month_duration-p1y2m3y-xml",
+        "builtin-scalars/year_month_duration-p1y6m-json",
+        "builtin-scalars/year_month_duration-p1y6m-xml",
+        "builtin-scalars/year_month_duration-p2y-json",
+        "builtin-scalars/year_month_duration-p2y-xml",
+        "builtin-scalars/year_month_duration-p9m-json",
+        "builtin-scalars/year_month_duration-p9m-xml",
+        "builtin-scalars/year_month_duration-pt1s-json",
+        "builtin-scalars/year_month_duration-pt1s-xml"
+      ]
+    },
+    "union": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Declarative union type declarations validate scalar and model member lists, select the first conforming member in declared order, and generate typed Rust enums for JSON/YAML/TOML/LML codecs. XML union rows, plan-graph execution, and Ruby nil-on-no-match semantics remain open.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/130"
+    },
+    "validation": {
+      "disposition": "differential",
+      "cases": [
+        "core/core-json-invalid",
+        "preservation/cardinality-invalid",
+        "preservation/cardinality-missing",
+        "preservation/cardinality-valid",
+        "preservation/typed-enum-invalid",
+        "preservation/typed-enum-valid"
+      ]
+    },
+    "validation-framework": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Portable lutaml_rs::validation ports Issue, LayerResult, Report, RemediationResult, Context, Registry, YAML Profile load/import/cycle resolution, Rule and Remediation traits, and validate/strict error aggregation; wire shapes match Ruby baseline JSON. Ruby subclass file auto-discovery is host-only; the LML document member validation_framework refuses with model.validation-framework.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/136"
+    },
+    "value-map": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Ruby's v2 exporter resolves from/to value_map declarations into a rule render policy (nil/empty/default); the portable KV plan and generated JSON codecs execute that policy and match Ruby baseline cases. Static value_map from/to tables execute on KV plan rows; runtime override requests refuse with kv.runtime_value_map_override. A raw rule-level value_map key is not in Ruby's v2 contract and refuses with model.value-map.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/132"
+    },
+    "value-policy": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/state-absent",
+        "preservation/state-empty",
+        "preservation/state-explicit-default",
+        "preservation/state-null"
+      ]
+    },
+    "when-attribute": {
+      "disposition": "boundary",
+      "kind": "missing",
+      "reason": "Ruby partitions XML elements and key-value occurrences by sibling attribute values from live mapping rules (the grouped DSL form expands at definition time; unmatched policy :drop/:raise). The Ruby v2 LML exporter drops when_attribute and its validator has no rule key, so the portable declaration has no spelling yet and LML refuses the key with model.when-attribute.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/131"
+    },
+    "xml.cdata": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/cdata-bytes"
+      ]
+    },
+    "xml.document-options": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Ruby to_xml document options implemented and byte-verified against Ruby (tests/fixtures/xml_document_options): declaration true/false/version, encoding including declaration forcing, standalone yes/no/text, doctype name/public/system, omit_doctype, indentation including compact 0 and line endings on the declaration/doctype path. root/no_root type-only models refuse as in Ruby; attributes/content and map_all_attributes travel as XML rules/any_attribute. Open remainder: parsed declaration/encoding/doctype state preservation in generated models, mapping-level raw rules, map_processing_instruction declarations and namespace-class schema_location/form metadata, all outside the LML v2 wire (ruby-host-only).",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/156"
+    },
+    "xml.mixed": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/mixed-order-bytes",
+        "preservation/mixed-order-tree"
+      ]
+    },
+    "xml.namespaces": {
+      "disposition": "differential",
+      "cases": [
+        "parity/vase-xml",
+        "preservation/namespace-bytes",
+        "preservation/namespace-tree"
+      ]
+    },
+    "xml.ordered": {
+      "disposition": "differential",
+      "cases": [
+        "preservation/mixed-order-bytes",
+        "preservation/mixed-order-tree",
+        "preservation/ordered-bytes",
+        "preservation/ordered-tree"
+      ]
+    },
+    "xml.processing-instructions": {
+      "disposition": "boundary",
+      "kind": "tracked-gap",
+      "reason": "Processing instruction target/data token preservation through ordered content and emission is implemented and covered by Rust tests (tests/xml_runtime.rs) with comment/PI token handling. The Ruby map_processing_instruction mapping DSL is not projected by the Ruby LML v2 exporter and its executable hash-to-pseudo-attributes writer remains ruby-host-only.",
+      "owner_reference": "https://github.com/lutaml/lutaml-rs/issues/156"
+    }
+  }
+}

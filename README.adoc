@@ -23,8 +23,21 @@ the conformance badge consume.
      fixture.
   ** `corpus/xml_kv_parity/cases.json` — Ruby-generated XML/key-value plan
      parity fixtures.
+  ** `corpus/parity_program/` — the pinned parity-program packages (builtin
+     scalars, builtin parity, model choices, collection sorting, register
+     resolution, type substitution) with their `packages.json` descriptor and
+     source manifest.
+  ** `corpus/parity_coverage.json` — the reviewed coverage map for all 115
+     parity inventory rows (named differential cases or owner-approved
+     boundaries).
+  ** `corpus/parity_inventory_pin.json` — the pinned `lutaml-rs`
+     `docs/parity/inventory.yaml` revision, checksum, and baseline commits.
 * `runners/` — runtime adapters:
   ** `runners/ruby/run.rb` — Ruby (lutaml gem 0.12.x).
+  ** `runners/ruby/replay.rb` — Ruby parity-program replay emitting
+     `lutaml-case-observation-v1`.
+  ** `runners/ruby/native_lane_diff.rb` — native vs pure-Ruby KV lane
+     differential emitting `lutaml-native-lane-diff-v1`.
   ** `runners/rust/` — Rust (`lutaml-rs` crate 0.1.5).
   ** `runners/python/run.py` — Python (lutaml-rs Python extension).
   ** `runners/node/` — Node/WASM (lutaml-rs portable wasm, wasm-bindgen 0.2.100).
@@ -34,10 +47,16 @@ the conformance badge consume.
 * `tools/validate_manifest.py` — verifies the pinned corpus and checksums.
 * `tools/conformance_report.py` and `tools/conformance/` — report and
   certification tooling (`build`, `summary`, `validate`, `certify`, `badge`).
+* `tools/parity_harness.py` — coverage, Ruby/Rust differential, native lane,
+  and promotion evidence tooling (`coverage`, `differential`, `adapt-rust`,
+  `native-lanes`, `promote`, `validate`).
 * `schema/` — JSON Schemas for the conformance report, runner-result,
-  lens-law, benchmark, and certification documents.
+  lens-law, benchmark, certification, coverage, observation, differential,
+  native-lane, and promotion-evidence documents.
 * `docs/REPORT.adoc` — report contents, determinism rules, input contracts, and
   CI publication.
+* `docs/PARITY.adoc` — feature coverage map, Ruby/Rust differential runner,
+  native-versus-pure-Ruby lanes, promotion evidence, and parity CI gates.
 * `docs/CERTIFICATION.adoc` — the `lutaml-conformant-v1` certification
   checklist, verdicts, independent-implementation process, and badge rules.
 * `examples/` — illustrative inputs and a working independent implementation of
@@ -54,6 +73,8 @@ The corpus is copied from the reference implementations at reviewed commits:
 | Source | Path | Revision
 | https://github.com/lutaml/lutaml[lutaml/lutaml] | `spec/fixtures/lml_conformance` | `e1ee0a1ada409d33a29f80578b413b4ed78ee196`
 | https://github.com/lutaml/lutaml-rs[lutaml/lutaml-rs] | `tests/fixtures` | `3218e72ad042773f3e5ceb964e20a83418324d22`
+| https://github.com/lutaml/lutaml-rs[lutaml/lutaml-rs] | `tests/fixtures` (parity-program packages) | `80d2be65160c79274f6f166a4c799389e4e3ba1c`
+| https://github.com/lutaml/lutaml-rs[lutaml/lutaml-rs] | `docs/parity/inventory.yaml` (pin) | `77beb101550e20078261226d99bfde8070b61fec`
 |===
 
 Changes to a corpus are reviewed here first, then consumed by the runtime
@@ -77,6 +98,25 @@ python3 runners/python/run.py
 # Node/WASM (pinned lutaml-rs checkout + wasm-bindgen 0.2.100)
 LUTAML_RS_PATH=/path/to/lutaml-rs runners/node/build.sh
 node runners/node/run.mjs
+
+# Parity coverage map against the pinned 115-row inventory
+python3 tools/parity_harness.py coverage \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml --gate
+
+# Ruby parity-program replay and native vs pure-Ruby lane differential
+ruby runners/ruby/replay.rb --observations ruby-observation.json
+ruby runners/ruby/native_lane_diff.rb
+
+# Ruby <-> Rust differential report and promotion evidence
+python3 tools/parity_harness.py differential \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --oracle-ruby \
+  --rust-parity-report .lutaml-rs-parity/target/parity/report.json \
+  --out reports/parity-harness-report.json --gate
+python3 tools/parity_harness.py promote \
+  --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+  --report reports/parity-harness-report.json --verified 2027-01-01 \
+  --out reports/promotion-evidence.json --gate
 ----
 
 Each runner emits a `lutaml-runner-result-v1` JSON record on standard output
@@ -148,12 +188,17 @@ The `Conformance` workflow verifies the manifest, runs the report-tooling tests
 and the independent-implementation example, and runs the runtime matrices. Each
 matrix cell uploads its `runner-result.json` artifact, including failed records.
 The `report` job downloads every runner-result artifact, checks out the parity
-inventory at the revision pinned by the parity manifest, builds and validates
-the report, summary, and badges, writes the summary to the GitHub step summary,
-and fails on regressions. On a published release, the `release-asset` job
-attaches the report JSON, Markdown summary, SVG badge, and shields.io endpoint
-JSON to the release for the website `/conformance` dashboard and the badge. The
-latest release assets are addressable at
+inventory at the revision pinned by `corpus/parity_inventory_pin.json`, builds
+and validates the report, summary, and badges, writes the summary to the GitHub
+step summary, and fails on regressions. The `parity` job validates the 115-row
+coverage map, runs the pinned `lutaml-rs` parity harness, builds the Ruby/Rust
+differential report against the pinned Ruby oracle, runs the native versus
+pure-Ruby KV lane differential, and emits promotion evidence; it fails
+on any coverage, case, lane, or evidence regression. On a published release,
+the `release-asset` job attaches the report JSON, Markdown summary, SVG badge,
+shields.io endpoint JSON, and the parity harness reports to the release for the
+website `/conformance` dashboard and the badge. The latest release assets are
+addressable at
 `https://github.com/lutaml/lutaml-testsuite/releases/latest/download/conformance-report.json`
 and the other asset names listed in `docs/REPORT.adoc`.
 

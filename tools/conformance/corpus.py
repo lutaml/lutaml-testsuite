@@ -469,14 +469,29 @@ def analyze_corpus(root: str) -> Dict[str, Any]:
     parity_manifest = _load_json(
         os.path.join(root, "corpus", "lml_conformance", "parity", "manifest.json")
     )
+    inventory_pin = load_inventory_pin(root)
     inventory_revision = None
-    for dependency in parity_manifest.get("dependencies", []):
-        if dependency.get("name") == "lutaml-rs inventory":
-            inventory_revision = dependency.get("revision")
-    if not inventory_revision:
-        raise CorpusError(
-            "parity manifest does not pin the lutaml-rs inventory revision"
-        )
+    if inventory_pin is None:
+        for dependency in parity_manifest.get("dependencies", []):
+            if dependency.get("name") == "lutaml-rs inventory":
+                inventory_revision = dependency.get("revision")
+        if not inventory_revision:
+            raise CorpusError(
+                "parity manifest does not pin the lutaml-rs inventory revision"
+            )
+        inventory_expected = {
+            "name": "lutaml-rs inventory",
+            "repository": PARITY_INVENTORY_REPOSITORY,
+            "path": PARITY_INVENTORY_PATH,
+            "revision": inventory_revision,
+        }
+    else:
+        inventory_expected = {
+            "name": inventory_pin["name"],
+            "repository": inventory_pin["repository"],
+            "path": inventory_pin["path"],
+            "revision": inventory_pin["revision"],
+        }
     interop = _analyze_interop(root)
     return {
         "corpus": {
@@ -525,12 +540,7 @@ def analyze_corpus(root: str) -> Dict[str, Any]:
                 "outputs": interop["outputs"],
             },
         },
-        "parity_inventory_expected": {
-            "name": "lutaml-rs inventory",
-            "repository": PARITY_INVENTORY_REPOSITORY,
-            "path": PARITY_INVENTORY_PATH,
-            "revision": inventory_revision,
-        },
+        "parity_inventory_expected": inventory_expected,
     }
 
 
@@ -553,22 +563,81 @@ _TOP_LEVEL = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):(?:\s*(.*))?$")
 _FEATURE_ID = re.compile(r"^\s{2}- id:\s*(.+)$")
 _BASELINE_FIELD = re.compile(r"^\s{2}([a-z_]+):\s*(.*)$")
 _FEATURE_FIELD = re.compile(r"^\s{4}([a-z_]+):\s*(.*)$")
+_PROMOTION_FIELD = re.compile(r"^\s{6}([a-z_]+):\s*(.*)$")
+_PROMOTION_ITEM = re.compile(r"^\s{8}-\s*(.+)$")
+_INLINE_MAP = re.compile(r"([A-Za-z_][A-Za-z0-9_]*):\s*\"((?:[^\"\\]|\\.)*)\"")
+_QUOTED_ITEM = re.compile(r"\"((?:[^\"\\]|\\.)*)\"")
+
+
+def _parse_quoted_list(raw: str) -> List[str]:
+    """Parse an inline YAML flow list of double-quoted scalars."""
+    value = raw.strip()
+    if not value:
+        return []
+    if not (value.startswith("[") and value.endswith("]")):
+        return []
+    items = []
+    for match in _QUOTED_ITEM.finditer(value):
+        try:
+            decoded = json.loads('"%s"' % match.group(1))
+        except ValueError:
+            decoded = match.group(1)
+        items.append(decoded)
+    return items
+
+
+def _parse_inline_map(raw: str) -> Dict[str, str]:
+    value = raw.strip()
+    if not (value.startswith("{") and value.endswith("}")):
+        return {}
+    result: Dict[str, str] = {}
+    for match in _INLINE_MAP.finditer(value):
+        try:
+            decoded = json.loads('"%s"' % match.group(2))
+        except ValueError:
+            decoded = match.group(2)
+        result[match.group(1)] = decoded
+    return result
 
 
 def parse_parity_inventory(text: str) -> Dict[str, Any]:
     """Parse the lutaml-rs docs/parity/inventory.yaml feature rows.
 
-    Only the reviewed inventory fields the report needs are read: schema
-    version, baseline pins, and each feature's id, area, status and open_task.
-    Continuation lines of multi-line scalars are ignored.
+    Reads the reviewed inventory fields the harness needs: schema version,
+    baseline pins, promotion-policy version, and each feature's id, area,
+    status, open_task, tracking_issue, scope, ruby_sources, rust_evidence
+    and promotion_evidence. Quoted multi-line scalars keep only their first
+    line (the historical contract); folded block scalars (``scope: >-``) are
+    joined so the reviewed scope text is preserved.
     """
     schema_version: Optional[int] = None
     baseline: Dict[str, str] = {}
+    promotion_policy: Dict[str, Any] = {"version": None, "criteria": []}
     features: List[Dict[str, Any]] = []
     section = None
     current: Optional[Dict[str, Any]] = None
-    for line_number, raw in enumerate(text.splitlines(), 1):
+    pending_block: Optional[str] = None
+    pending_lines: List[str] = []
+    current_promotion: Optional[Dict[str, Any]] = None
+    promotion_list_key: Optional[str] = None
+    lines = text.splitlines()
+    for index, raw in enumerate(lines):
         line = raw.rstrip()
+        if pending_block is not None:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            indent = len(line) - len(line.lstrip(" "))
+            if indent >= 6:
+                pending_lines.append(line.strip())
+                continue
+            if current is not None and pending_block == "scope":
+                current["scope"] = (
+                    " ".join(pending_lines)
+                    if pending_block in ("scope", "scope-folded")
+                    else "\n".join(pending_lines)
+                )
+            pending_block = None
+            pending_lines = []
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         top = _TOP_LEVEL.match(line)
@@ -579,11 +648,13 @@ def parse_parity_inventory(text: str) -> Dict[str, Any]:
                 if not value.strip().isdigit():
                     raise CorpusError(
                         "inventory line %d: schema_version must be an integer"
-                        % line_number
+                        % (index + 1)
                     )
                 schema_version = int(value.strip())
-            section = key if key in ("baseline", "features") else "other"
+            section = key if key in ("baseline", "features", "promotion_policy") else "other"
             current = None
+            current_promotion = None
+            promotion_list_key = None
             continue
         if section == "baseline":
             field = _BASELINE_FIELD.match(line)
@@ -591,24 +662,82 @@ def parse_parity_inventory(text: str) -> Dict[str, Any]:
                 decoded = _unquote(field.group(2))
                 if decoded is not None:
                     baseline[field.group(1)] = decoded
-        elif section == "features":
-            start = _FEATURE_ID.match(line)
-            if start:
-                current = {
-                    "id": _unquote(start.group(1)),
-                    "area": None,
-                    "status": None,
-                    "open_task": None,
-                }
-                features.append(current)
-                continue
-            field = _FEATURE_FIELD.match(line)
-            if field and current is not None and field.group(1) in (
-                "area",
-                "status",
-                "open_task",
-            ):
-                current[field.group(1)] = _unquote(field.group(2))
+            continue
+        if section == "promotion_policy":
+            policy_field = _BASELINE_FIELD.match(line)
+            if policy_field:
+                name, value = policy_field.group(1), policy_field.group(2)
+                if name == "version" and value.strip().isdigit():
+                    promotion_policy["version"] = int(value.strip())
+            continue
+        if section != "features":
+            continue
+        start = _FEATURE_ID.match(line)
+        if start:
+            current = {
+                "id": _unquote(start.group(1)),
+                "area": None,
+                "status": None,
+                "open_task": None,
+                "tracking_issue": None,
+                "scope": None,
+                "ruby_sources": [],
+                "rust_evidence": [],
+                "ruby_directory": None,
+                "promotion_evidence": None,
+            }
+            features.append(current)
+            current_promotion = None
+            promotion_list_key = None
+            continue
+        if current is None:
+            continue
+        field = _FEATURE_FIELD.match(line)
+        if not field:
+            if current_promotion is not None:
+                promotion_field = _PROMOTION_FIELD.match(line)
+                if promotion_field:
+                    key, raw_value = promotion_field.group(1), promotion_field.group(2)
+                    if key == "verified":
+                        current_promotion["verified"] = _unquote(raw_value)
+                    elif key == "baselines":
+                        current_promotion["baselines"] = _parse_inline_map(raw_value)
+                    elif key in ("corpus_cases", "fixtures", "tests"):
+                        current_promotion[key] = _parse_quoted_list(raw_value)
+                    elif key == "ruby_fixture":
+                        current_promotion["ruby_fixture"] = _unquote(raw_value)
+                    elif key in ("test_cases", "commands"):
+                        current_promotion.setdefault(key, [])
+                        promotion_list_key = key
+                    else:
+                        promotion_list_key = None
+                    continue
+                item = _PROMOTION_ITEM.match(line)
+                if item and promotion_list_key:
+                    value = _unquote(item.group(1))
+                    if value is not None:
+                        current_promotion.setdefault(promotion_list_key, []).append(value)
+            continue
+        key, raw_value = field.group(1), field.group(2)
+        if key in ("id", "area", "status", "open_task", "tracking_issue", "ruby_directory"):
+            current[key] = _unquote(raw_value)
+        elif key == "scope":
+            stripped = raw_value.strip()
+            if stripped in (">", ">-", "|", "|-", ""):
+                pending_block = "scope"
+                pending_lines = []
+                current["scope"] = ""
+            else:
+                current["scope"] = _unquote(raw_value)
+        elif key in ("ruby_sources", "rust_evidence"):
+            current[key] = _parse_quoted_list(raw_value)
+        elif key == "promotion_evidence":
+            current_promotion = {}
+            current["promotion_evidence"] = current_promotion
+            promotion_list_key = None
+            continue
+    if pending_block is not None and current is not None and pending_block == "scope":
+        current["scope"] = " ".join(pending_lines)
     if schema_version is None:
         raise CorpusError("inventory has no schema_version")
     if not features:
@@ -637,6 +766,7 @@ def parse_parity_inventory(text: str) -> Dict[str, Any]:
     return {
         "schema_version": schema_version,
         "baseline": baseline,
+        "promotion_policy": promotion_policy,
         "features": features,
         "counts": {
             "total": len(features),
@@ -644,3 +774,20 @@ def parse_parity_inventory(text: str) -> Dict[str, Any]:
             "by_area": _sorted_counts(by_area),
         },
     }
+
+
+INVENTORY_PIN_PATH = os.path.join("corpus", "parity_inventory_pin.json")
+
+
+def load_inventory_pin(root: str) -> Optional[Dict[str, Any]]:
+    """Read the testsuite-owned parity inventory pin, when present."""
+    path = os.path.join(os.path.abspath(root), INVENTORY_PIN_PATH)
+    if not os.path.isfile(path):
+        return None
+    data = _load_json(path)
+    if not isinstance(data, dict):
+        raise CorpusError("%s is not an object" % INVENTORY_PIN_PATH)
+    for key in ("name", "repository", "path", "revision", "sha256"):
+        if not isinstance(data.get(key), str) or not data[key]:
+            raise CorpusError("%s is missing %s" % (INVENTORY_PIN_PATH, key))
+    return data

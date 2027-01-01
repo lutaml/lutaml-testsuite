@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutaml.org/schema/lutaml-testsuite/case-observation.schema.json",
+  "title": "LutaML case observation v1",
+  "description": "Normalized per-case observation emitted by one runtime's parity replay (or adapted from a runtime parity report). The differential harness compares ruby and rust observations for the same case; unobserved cases carry status skipped and an explicit reason and are never counted as passing.",
+  "type": "object",
+  "required": [
+    "observation_schema",
+    "schema_version",
+    "runtime",
+    "runtime_version",
+    "package",
+    "package_version",
+    "platform",
+    "source_revision",
+    "provenance",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "observation_schema": { "const": "lutaml-case-observation-v1" },
+    "schema_version": { "const": 1 },
+    "runtime": { "enum": ["ruby", "rust"] },
+    "runtime_version": { "type": "string", "minLength": 1 },
+    "package": { "type": "string", "minLength": 1 },
+    "package_version": { "type": "string", "minLength": 1 },
+    "platform": {
+      "type": ["object", "null"],
+      "required": ["os", "arch"],
+      "additionalProperties": false,
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 },
+        "os_version": { "type": ["string", "null"] },
+        "label": { "type": ["string", "null"] }
+      }
+    },
+    "source_revision": { "type": ["string", "null"] },
+    "provenance": {
+      "type": "object",
+      "required": ["kind", "path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "runner-replay",
+            "parity-report-adapter",
+            "oracle-fixture",
+            "supplied",
+            "test-fixture"
+          ]
+        },
+        "path": { "type": ["string", "null"] },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "output",
+          "output_sha256",
+          "error",
+          "skip_reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["observed", "error", "skipped"] },
+          "output": {
+            "type": ["string", "object", "array", "number", "boolean", "null"]
+          },
+          "output_sha256": {
+            "type": ["string", "null"],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "data": {
+            "type": ["string", "object", "array", "number", "boolean", "null"]
+          },
+          "error": {
+            "type": ["object", "null"],
+            "required": [
+              "reason",
+              "model_id",
+              "format",
+              "location",
+              "class",
+              "detail"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "reason": { "type": ["string", "null"] },
+              "model_id": { "type": ["string", "null"] },
+              "format": { "type": ["string", "null"] },
+              "location": { "type": ["string", "null"] },
+              "class": { "type": ["string", "null"] },
+              "detail": { "type": ["string", "null"] }
+            }
+          },
+          "skip_reason": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

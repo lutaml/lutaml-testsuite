@@ -18,8 +18,10 @@ them with estimates.
 | `schema/lens-law-result.schema.json` | JSON Schema for the `lutaml-lens-law-result-v1` input supplied with `--lens-laws`.
 | `schema/benchmark-result.schema.json` | JSON Schema for the `lutaml-benchmark-result-v1` input supplied with `--benchmarks`.
 | `schema/certification.schema.json` | JSON Schema for the `lutaml-certification-v1` output emitted by `certify`.
+| `schema/feature-coverage*.schema.json`, `schema/case-observation.schema.json`, `schema/parity-harness-report.schema.json`, `schema/native-lane-diff.schema.json`, `schema/promotion-evidence.schema.json` | JSON Schemas for the parity harness documents described in `docs/PARITY.adoc`.
 | `tools/conformance_report.py` | Command-line entry point (`build`, `summary`, `validate`, `certify`, `badge`).
 | `tools/conformance/` | Standard-library Python implementation: schema validation, corpus analysis, input loading, certification, and rendering.
+| `tools/parity_harness.py` | Feature coverage, Ruby/Rust differential, native lane, and promotion evidence CLI (`docs/PARITY.adoc`).
 | `tools/validate_manifest.py` | Existing corpus checksum verifier; `build` performs the same verification before producing a report.
 | `tests/test_conformance_report.py` | Test suite for report generation, schema validation, certification, badges, and the independent-implementation example.
 | `examples/` | Illustrative inputs and a working independent implementation of the LML core profile.
@@ -81,7 +83,7 @@ properties are rejected.
 | `corpus` | Case totals by subcorpus, format, and comparison; per-subcorpus manifest, generation, generator, capabilities, dependencies, index digest, model count, feature tags, core profiles, target profiles, and refused count; float-vector count; portable bundles and runtime samples; graph binding sequence counts; XML/key-value parity counts; and portable interop identity. The interop bundle checksum is the SHA-256 of the key-sorted compact JSON of the bundle, which equals the checksum pinned by the Rust, Python, and Node runners.
 | `refusals` | The named validation refusal catalogue and accepted controls from `corpus/lml_conformance/r2_refusals.json`, and the export refusal catalogue from `corpus/lml_conformance/parity/index.json`. Each validation entry preserves its name, kind, reason, location, and detail.
 | `features` | The feature IDs declared by the parity corpus cases and the cases that cover each feature.
-| `parity` | The `lutaml-rs` parity inventory parsed from `docs/parity/inventory.yaml` when `--parity-inventory` is supplied. The reader extracts the inventory schema version, baseline pins, and each feature's `id`, `area`, `status`, and `open_task`; continuation lines of multi-line scalars are ignored. Without the input, the section is `unavailable` and names the expected repository, path, and revision pinned by the parity manifest.
+| `parity` | The `lutaml-rs` parity inventory parsed from `docs/parity/inventory.yaml` when `--parity-inventory` is supplied. The reader extracts the inventory schema version, baseline pins, and each feature's `id`, `area`, `status`, and `open_task`; continuation lines of multi-line scalars are ignored. Without the input, the section is `unavailable` and names the expected repository, path, and revision pinned by `corpus/parity_inventory_pin.json`.
 | `lens_laws` | Executable lens-law results from `--lens-laws`, normalized to one row per runtime, lane, and law. Without the input, the section is `unavailable`, because this repository does not run the lens laws itself.
 | `benchmarks` | Benchmark inputs and results from `--benchmarks`, preserved as reported. Without the input, the section is `unavailable`, because the suite does not produce benchmark metrics.
 | `runs` | Status, pass/fail summary by runtime and operating system, and the full validated runner-result records supplied with `--results`.
@@ -152,9 +154,9 @@ uploads its `runner-result.json` artifact even when the runner failed, so a
 failing run is recorded in the report rather than dropped.
 
 The `report` job downloads all runner-result artifacts, checks out
-`lutaml/lutaml-rs` at the parity inventory revision pinned by the parity
-manifest, validates the corpus, and builds the report, summary, SVG badge, and
-shields.io endpoint JSON under `reports/`. It validates the report, writes the
+`lutaml/lutaml-rs` at the parity inventory revision pinned by
+`corpus/parity_inventory_pin.json`, validates the corpus, and builds the
+report, summary, SVG badge, and shields.io endpoint JSON under `reports/`. It validates the report, writes the
 Markdown summary to the GitHub step summary, uploads the `conformance-report`
 artifact, and fails when `--gate` detects a regression.
 

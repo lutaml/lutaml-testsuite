@@ -1,0 +1,218 @@
+{
+  "schema": "lutaml-parity-program-supplemental-cases-v1",
+  "schema_version": 1,
+  "provenance": {
+    "repository": "https://github.com/lutaml/lutaml-rs",
+    "revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+    "sources": [
+      "tests/support/parity_collections.rs",
+      "tests/fixtures/ruby-polymorphic-kennel.bundle.json",
+      "tests/fixtures/collection_sorting.json",
+      "tests/fixtures/register_resolution.json",
+      "tests/fixtures/type_substitution.json"
+    ],
+    "note": "Case inputs and Ruby oracle expectations transcribed from the pinned lutaml-rs parity harness; bundle files are verbatim copies."
+  },
+  "cases": [
+    {
+      "id": "polymorphic-kennel/tagged",
+      "package": "polymorphic-kennel",
+      "feature_ids": [
+        "polymorphism",
+        "collections"
+      ],
+      "model_id": "LmlImportFixtures::Kennel@default",
+      "format": "json",
+      "comparison": "data",
+      "wire_profile": "portable-exact-v1",
+      "input": "{\"animals\":[{\"kind\":\"dog\",\"name\":\"rex\"},{\"kind\":\"animal\",\"name\":\"x\"}],\"owner\":\"o\"}",
+      "expected_data": {
+        "animals": [
+          {
+            "kind": "dog",
+            "name": "rex"
+          },
+          {
+            "kind": "animal",
+            "name": "x"
+          }
+        ],
+        "owner": "o"
+      },
+      "expected_output": "{\"animals\":[{\"kind\":\"dog\",\"name\":\"rex\"},{\"kind\":\"animal\",\"name\":\"x\"}],\"owner\":\"o\"}",
+      "expected_error": null
+    },
+    {
+      "id": "polymorphic-kennel/base",
+      "package": "polymorphic-kennel",
+      "feature_ids": [
+        "polymorphism",
+        "collections"
+      ],
+      "model_id": "LmlImportFixtures::Kennel@default",
+      "format": "json",
+      "comparison": "data",
+      "wire_profile": "portable-exact-v1",
+      "input": "{\"animals\":[{\"name\":\"n\"}]}",
+      "expected_data": {
+        "animals": [
+          {
+            "name": "n"
+          }
+        ],
+        "owner": null
+      },
+      "expected_output": "{\"animals\":[{\"name\":\"n\"}]}",
+      "expected_error": null
+    },
+    {
+      "id": "collection-sorting/descending-id",
+      "package": "collection-sorting",
+      "feature_ids": [
+        "collections.sorting"
+      ],
+      "model_id": "SortedItems@default",
+      "format": "json",
+      "comparison": "data",
+      "wire_profile": "ruby-native-v1",
+      "source_revision": "93248625632808726fa4a55e2c6bf051cb467faa",
+      "input": "{\"items\":[{\"id\":\"3\",\"name\":\"Item 3\",\"description\":\"Description 3\"},{\"id\":\"1\",\"name\":\"Item 1\",\"description\":\"Description 1\"},{\"id\":\"2\",\"name\":\"Item 2\",\"description\":\"Description 2\"}],\"plain\":[{\"id\":\"3\",\"name\":\"Item 3\",\"description\":\"Description 3\"},{\"id\":\"1\",\"name\":\"Item 1\",\"description\":\"Description 1\"},{\"id\":\"2\",\"name\":\"Item 2\",\"description\":\"Description 2\"}]}",
+      "expected_data": {
+        "items": [
+          {
+            "id": "3",
+            "name": "Item 3",
+            "description": "Description 3"
+          },
+          {
+            "id": "2",
+            "name": "Item 2",
+            "description": "Description 2"
+          },
+          {
+            "id": "1",
+            "name": "Item 1",
+            "description": "Description 1"
+          }
+        ],
+        "plain": [
+          {
+            "id": "3",
+            "name": "Item 3",
+            "description": "Description 3"
+          },
+          {
+            "id": "1",
+            "name": "Item 1",
+            "description": "Description 1"
+          },
+          {
+            "id": "2",
+            "name": "Item 2",
+            "description": "Description 2"
+          }
+        ]
+      },
+      "expected_output": "{\"items\":[{\"id\":\"3\",\"name\":\"Item 3\",\"description\":\"Description 3\"},{\"id\":\"2\",\"name\":\"Item 2\",\"description\":\"Description 2\"},{\"id\":\"1\",\"name\":\"Item 1\",\"description\":\"Description 1\"}],\"plain\":[{\"id\":\"3\",\"name\":\"Item 3\",\"description\":\"Description 3\"},{\"id\":\"1\",\"name\":\"Item 1\",\"description\":\"Description 1\"},{\"id\":\"2\",\"name\":\"Item 2\",\"description\":\"Description 2\"}]}",
+      "expected_error": null
+    },
+    {
+      "id": "register-resolution/register-one-json",
+      "package": "register-resolution",
+      "feature_ids": [
+        "register"
+      ],
+      "model_id": "Envelope@one",
+      "format": "json",
+      "comparison": "data",
+      "wire_profile": "ruby-native-v1",
+      "source_revision": "e8da9859c01dfe0634dd925493380293795aa9e3",
+      "input": "{\"item\":{\"original\":\"first\"}}",
+      "expected_data": {
+        "item": {
+          "value": "first"
+        }
+      },
+      "expected_output": "{\"item\":{\"original\":\"first\"}}",
+      "expected_error": null
+    },
+    {
+      "id": "register-resolution/register-two-json",
+      "package": "register-resolution",
+      "feature_ids": [
+        "register"
+      ],
+      "model_id": "Envelope@two",
+      "format": "json",
+      "comparison": "data",
+      "wire_profile": "ruby-native-v1",
+      "source_revision": "e8da9859c01dfe0634dd925493380293795aa9e3",
+      "input": "{\"item\":{\"second\":\"second\"}}",
+      "expected_data": {
+        "item": {
+          "value": "second"
+        }
+      },
+      "expected_output": "{\"item\":{\"second\":\"second\"}}",
+      "expected_error": null
+    },
+    {
+      "id": "register-resolution/namespace-one-xml",
+      "package": "register-resolution",
+      "feature_ids": [
+        "namespace"
+      ],
+      "model_id": "Catalog::Item@one",
+      "format": "xml",
+      "comparison": "xml_tree",
+      "wire_profile": "ruby-native-v1",
+      "source_revision": "e8da9859c01dfe0634dd925493380293795aa9e3",
+      "input": "<a:item xmlns:a=\"urn:one\">\n  <a:value>first</a:value>\n</a:item>",
+      "expected_data": {
+        "value": "first"
+      },
+      "expected_output": "<a:item xmlns:a=\"urn:one\">\n  <a:value>first</a:value>\n</a:item>",
+      "expected_error": null
+    },
+    {
+      "id": "register-resolution/namespace-two-xml",
+      "package": "register-resolution",
+      "feature_ids": [
+        "namespace"
+      ],
+      "model_id": "Catalog::Item@two",
+      "format": "xml",
+      "comparison": "xml_tree",
+      "wire_profile": "ruby-native-v1",
+      "source_revision": "e8da9859c01dfe0634dd925493380293795aa9e3",
+      "input": "<b:item xmlns:b=\"urn:two\">\n  <b:value>second</b:value>\n</b:item>",
+      "expected_data": {
+        "value": "second"
+      },
+      "expected_output": "<b:item xmlns:b=\"urn:two\">\n  <b:value>second</b:value>\n</b:item>",
+      "expected_error": null
+    },
+    {
+      "id": "type-substitution/substitution-json",
+      "package": "type-substitution",
+      "feature_ids": [
+        "type-substitution"
+      ],
+      "model_id": "Person@default",
+      "format": "json",
+      "comparison": "data",
+      "wire_profile": "ruby-native-v1",
+      "source_revision": "e8da9859c01dfe0634dd925493380293795aa9e3",
+      "input": "{\"contactInfo\":{\"phoneNumber\":\"555-5678\",\"email\":\"jane@example.com\",\"isPrimary\":true}}",
+      "expected_data": {
+        "contact": {
+          "phone": "555-5678",
+          "email": "jane@example.com",
+          "preferred": true
+        }
+      },
+      "expected_output": "{\"contactInfo\":{\"phoneNumber\":\"555-5678\",\"email\":\"jane@example.com\",\"isPrimary\":true}}",
+      "expected_error": null
+    }
+  ]
+}

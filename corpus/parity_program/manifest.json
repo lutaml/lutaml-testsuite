@@ -1,0 +1,72 @@
+{
+  "manifest_schema": "lutaml-parity-program-manifest-v1",
+  "schema_version": 1,
+  "repository": "https://github.com/lutaml/lutaml-rs",
+  "revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+  "files": [
+    {
+      "path": "corpus/parity_program/builtin_scalars_corpus.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/builtin_scalars_corpus.json",
+      "sha256": "sha256:111284a1c7f26b5ed9a1f5d71e116406a2efc9e13cfd6df0b067b2873e659962",
+      "bytes": 598351
+    },
+    {
+      "path": "corpus/parity_program/builtin_parity_bundle.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/builtin_parity_bundle.json",
+      "sha256": "sha256:bc98baeb3f9c7d196579faa836e4ea1a56b3f5d4090026336a543c642fdd740a",
+      "bytes": 13693
+    },
+    {
+      "path": "corpus/parity_program/builtin_parity_corpus.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/builtin_parity_corpus.json",
+      "sha256": "sha256:e549f6c53f5957df69c76f6b1f579b9ff79b401a193df6c2aabab59b437a5319",
+      "bytes": 31416
+    },
+    {
+      "path": "corpus/parity_program/model_choices.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/model_choices.json",
+      "sha256": "sha256:404d6ce1102238198f830af5b75b6b93a1e9aa6e8b21eafe2c5edc6946e8d687",
+      "bytes": 45512
+    },
+    {
+      "path": "corpus/parity_program/collection_sorting.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/collection_sorting.json",
+      "sha256": "sha256:9ec7701d140c4cc994b0d4bb8a03e192305fa72d0ffc7f5132c30e4e3f28e06c",
+      "bytes": 3928
+    },
+    {
+      "path": "corpus/parity_program/register_resolution.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/register_resolution.json",
+      "sha256": "sha256:2794a5cf72eab6a84437164d3781c5502f2e94aec4ebd9a2e58b40a7015a0a6a",
+      "bytes": 1975
+    },
+    {
+      "path": "corpus/parity_program/type_substitution.json",
+      "source_repository": "https://github.com/lutaml/lutaml-rs",
+      "source_revision": "80d2be65160c79274f6f166a4c799389e4e3ba1c",
+      "source_path": "tests/fixtures/type_substitution.json",
+      "sha256": "sha256:d068e3fb096d00a0299392dc44f712302196bea80a75519bcdfc579c9e6c65e0",
+      "bytes": 1573
+    }
+  ],
+  "testsuite_files": [
+    "corpus/parity_program/packages.json",
+    "corpus/parity_program/supplemental_cases.json"
+  ],
+  "reused_corpus_files": [
+    "corpus/portable/ruby-polymorphic-kennel.bundle.json"
+  ],
+  "notes": "Verbatim copies of the lutaml-rs parity-program fixtures at the pinned baseline revision. packages.json and supplemental_cases.json are testsuite-authored descriptors; the supplemental oracle expectations are transcribed from tests/support/parity_collections.rs."
+}

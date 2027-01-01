@@ -16,7 +16,10 @@ concurrency:
 
 env:
   LUTAML_RS_REVISION: 3218e72ad042773f3e5ceb964e20a83418324d22
-  LUTAML_RS_INVENTORY_REVISION: ef775ef2bede33354163a5c10f99c9dbf1517d46
+  LUTAML_RS_INVENTORY_REVISION: 77beb101550e20078261226d99bfde8070b61fec
+  LUTAML_RS_BASELINE_REVISION: 80d2be65160c79274f6f166a4c799389e4e3ba1c
+  LUTAML_RUBY_BASELINE_REVISION: e8da9859c01dfe0634dd925493380293795aa9e3
+  LUTAML_RUBY_BASELINE_VERSION: "0.12.73"
 
 jobs:
   manifest:
@@ -188,6 +191,154 @@ jobs:
           path: runner-result.json
           if-no-files-found: warn
 
+  parity:
+    name: Parity harness (coverage, differential, native lanes, evidence)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out the pinned parity inventory
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: lutaml/lutaml-rs
+          ref: ${{ env.LUTAML_RS_INVENTORY_REVISION }}
+          path: .lutaml-rs-inventory
+          persist-credentials: false
+      - name: Check out the pinned Rust parity baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: lutaml/lutaml-rs
+          ref: ${{ env.LUTAML_RS_BASELINE_REVISION }}
+          path: .lutaml-rs-parity
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: Install lutaml ${{ env.LUTAML_RUBY_BASELINE_VERSION }}
+        run: gem install lutaml -v "$LUTAML_RUBY_BASELINE_VERSION" --no-document
+      - name: Install the tomlib TOML codec for the native lane differential
+        run: gem install tomlib --no-document
+      - name: Install Rust 1.85.0
+        shell: bash
+        run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Align the pinned baseline YAML consumer dependency pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The pinned baseline's generated YAML consumer crate template
+          # declares yeptris = "=0.6.113", while the baseline Cargo.lock and
+          # its moxml dependency use yeptris 0.6.120. Consumers build with
+          # `cargo test --offline` against a fresh cargo cache holding only the
+          # crates downloaded by the locked baseline build, so the consumer
+          # cannot resolve =0.6.113; both yeptris packages also declare
+          # links = "yeptris", so two copies cannot coexist in one graph.
+          # Align the consumer pin with the baseline lock; the code under test
+          # and Cargo.lock are unchanged.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path(".lutaml-rs-parity/tests/support/parity.rs")
+          text = path.read_text(encoding="utf-8")
+          stale = 'yeptris = "=0.6.113"'
+          pinned = 'yeptris = "=0.6.120"'
+          if text.count(stale) != 1:
+              raise SystemExit(
+                  "unexpected yeptris consumer pin in the pinned baseline: %d matches" % text.count(stale)
+              )
+          path.write_text(text.replace(stale, pinned), encoding="utf-8")
+          PY
+      - name: Run the lutaml-rs parity harness at the pinned baseline
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          set -euo pipefail
+          cd .lutaml-rs-parity
+          cargo test --locked --features xml,toml,yaml --test parity -- --nocapture
+      - name: Validate the 115-row feature coverage map
+        run: |
+          set -euo pipefail
+          python3 tools/parity_harness.py coverage \
+            --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+            --out reports/feature-coverage.json \
+            --summary-out reports/feature-coverage.md \
+            --gate
+      - name: Run the Ruby <-> Rust differential
+        run: |
+          set -euo pipefail
+          python3 tools/parity_harness.py differential \
+            --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+            --oracle-ruby \
+            --rust-parity-report .lutaml-rs-parity/target/parity/report.json \
+            --rust-package-version 0.1.11 \
+            --rust-runtime-version 1.85.0 \
+            --source-revision "$GITHUB_SHA" \
+            --out reports/parity-harness-report.json \
+            --summary-out reports/parity-harness-report.md \
+            --runner-result-out reports/parity-runner-result.json \
+            --gate
+      - name: Run the native vs pure-Ruby KV lane differential
+        env:
+          LUTAML_PLATFORM_LABEL: ubuntu-latest
+        run: |
+          set -euo pipefail
+          python3 tools/parity_harness.py native-lanes \
+            --out reports/native-lane-diff.json \
+            --summary-out reports/native-lane-diff.md \
+            --gate
+      - name: Emit promotion evidence
+        run: |
+          set -euo pipefail
+          python3 tools/parity_harness.py promote \
+            --parity-inventory .lutaml-rs-inventory/docs/parity/inventory.yaml \
+            --report reports/parity-harness-report.json \
+            --verified "$(date -u +%F)" \
+            --out reports/promotion-evidence.json \
+            --summary-out reports/promotion-evidence.md \
+            --gate
+      - name: Validate parity harness reports
+        if: always()
+        run: |
+          set -euo pipefail
+          args=()
+          for pair in \
+            "reports/feature-coverage.json:--coverage-report" \
+            "reports/parity-harness-report.json:--parity-report" \
+            "reports/native-lane-diff.json:--native-lanes" \
+            "reports/promotion-evidence.json:--promotion"; do
+            path="${pair%%:*}"
+            flag="${pair##*:}"
+            if [ -f "$path" ]; then
+              args+=("$flag" "$path")
+            fi
+          done
+          if [ "${#args[@]}" -gt 0 ]; then
+            python3 tools/parity_harness.py validate "${args[@]}"
+          fi
+      - name: Write the parity summary
+        if: always()
+        run: |
+          for file in \
+            reports/feature-coverage.md \
+            reports/parity-harness-report.md \
+            reports/native-lane-diff.md \
+            reports/promotion-evidence.md; do
+            if [ -f "$file" ]; then
+              cat "$file" >> "$GITHUB_STEP_SUMMARY"
+              printf '\n' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - name: Upload parity harness reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-reports
+          path: reports/
+          if-no-files-found: warn
+
   report:
     name: Conformance report
     needs: [manifest, tests, ruby, rust, python, node-wasm]
@@ -252,7 +403,7 @@ jobs:
 
   release-asset:
     name: Attach report to release
-    needs: [report]
+    needs: [report, parity]
     if: github.event_name == 'release' && github.event.action == 'published'
     runs-on: ubuntu-latest
     permissions:
@@ -261,6 +412,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: conformance-report
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: parity-reports
           path: reports
       - name: Upload release assets
         env:
@@ -272,6 +427,15 @@ jobs:
             reports/conformance-report.json \
             reports/conformance-report.md \
             reports/conformance-badge.svg \
-            reports/conformance-badge.json; do
+            reports/conformance-badge.json \
+            reports/feature-coverage.json \
+            reports/feature-coverage.md \
+            reports/parity-harness-report.json \
+            reports/parity-harness-report.md \
+            reports/parity-runner-result.json \
+            reports/native-lane-diff.json \
+            reports/native-lane-diff.md \
+            reports/promotion-evidence.json \
+            reports/promotion-evidence.md; do
             gh release upload "$TAG" "$file" --clobber --repo "$GITHUB_REPOSITORY"
           done
